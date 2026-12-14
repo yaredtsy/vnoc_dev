@@ -1,3 +1,7 @@
+/* Fallback for IBM Plex Sans while it loads (font-display: swap): a local face with Plex's metrics, so the swap moves no line (04 §19, CLS).
+   size-adjust = the ratio of the two fonts' frequency-weighted average advance (Plex / Arial); ascent and descent are Plex's divided by it. */
+@font-face { font-family: 'IBM Plex Sans Fallback'; font-weight: 400; src: local('Arial'), local('Helvetica Neue'), local('Roboto'); size-adjust: 101.57%; ascent-override: 100.92%; descent-override: 27.08%; line-gap-override: 0%; }
+@font-face { font-family: 'IBM Plex Sans Fallback'; font-weight: 600; src: local('Arial Bold'), local('Arial-BoldMT'), local('Helvetica Neue Bold'), local('Roboto Bold'); size-adjust: 97.13%; ascent-override: 105.53%; descent-override: 28.31%; line-gap-override: 0%; }
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: 72px; }
 body {

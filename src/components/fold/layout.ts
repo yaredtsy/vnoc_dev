@@ -2,7 +2,7 @@
 // card and the call tree. Pure: no DOM. `createModel` computes the tables once; the renderer (fold.ts) calls it every frame.
 import {
   B4_ZOOM, CARD_W, CLEAR, COL2_DX, COL2_PITCH, COL2_TOP, COL3_DX, COL3_PITCH, COL3_UP, EXEC_I, FOCUS_ZOOM, FOLD_LINE, FOLD_LINE_END, GRID_DUR, GRID_H, GRID_PITCH_X,
-  GRID_PITCH_Y, GRID_STAGGER, GRID_W, HERO, OH, OW, P0, P1, T, ZOOM_END,
+  GRID_PITCH_Y, GRID_STAGGER, GRID_W, HERO, OH, OW, P0, P1, SIDE_W, T, ZOOM_END,
 } from './constants';
 import { type Seg, at, clamp, easeInOut, lerp, smooth, smoothstep } from './math';
 import { type Spec, buildFront, buildSchedule, foldAt, foldedH, fullH } from './schedule';
@@ -50,10 +50,12 @@ export function createModel(specs: Spec[], VW: number, VH: number) {
     foldedAbove += foldedH(specs[i]);
   }
 
-  // B2–B4 layout, in world coordinates. K1: the camera at the end of B1 (the finished column, its lower part in view).
-  const K1: Cam = { cx: CARD_W / 2, s: ZOOM_END, cy: foldedAbove + frontAt(P1) + (0.5 - FOLD_LINE_END) * (VH / ZOOM_END) };
-  const fnIdx = specs.map((s, i) => (s.fn ? i : -1)).filter((i) => i >= 0);
+  // B2–B4 layout, in world coordinates. K1: the camera at the end of B1 (the finished column, its lower part in view). Its x is the one at which
+  // the column (world x = 0, which is grid column 1's x) stands where grid column 1 will stand when the side bar is in: the fold's tail carries the
+  // column there (03 §0b), and B2 keeps it there (the camera follows the side bar's slide), so nothing slides sideways when the grid spreads.
   const GX = 0;
+  const K1: Cam = { cx: GX + GRID_W / 2 - SIDE_W / 2 / ZOOM_END, s: ZOOM_END, cy: foldedAbove + frontAt(P1) + (0.5 - FOLD_LINE_END) * (VH / ZOOM_END) };
+  const fnIdx = specs.map((s, i) => (s.fn ? i : -1)).filter((i) => i >= 0);
   const GY = Math.round(K1.cy - GRID_H / 2); // the grid is centred where the camera already is: the last cards hardly move
   const slotX = (k: number) => GX + (k % 3) * GRID_PITCH_X;
   const slotY = (k: number) => GY + Math.floor(k / 3) * GRID_PITCH_Y;
@@ -104,7 +106,7 @@ export function createModel(specs: Spec[], VW: number, VH: number) {
       const fl = lerp(FOLD_LINE, FOLD_LINE_END, smooth(T.foldLineDrift[0], T.foldLineDrift[1], u));
       cam.s = s;
       cam.cy = topC + frontAt(p) + (0.5 - fl) * (VH / s);
-      cam.cx = lerp(VW / 2, CARD_W / 2, smooth(T.cxPan[0], T.cxPan[1], u));
+      cam.cx = lerp(VW / 2, K1.cx, smooth(T.cxPan[0], T.cxPan[1], u));
     } else {
       cam.cx = K1.cx; cam.cy = K1.cy; cam.s = K1.s;
       const go = (K: Cam, a: number, b: number) => {
@@ -112,6 +114,8 @@ export function createModel(specs: Spec[], VW: number, VH: number) {
         cam.cx = lerp(cam.cx, K.cx, e); cam.cy = lerp(cam.cy, K.cy, e); cam.s = lerp(cam.s, K.s, e);
       };
       go(K2, T.camGrid[0], T.camGrid[1]);
+      // B2 does not move the column: the side bar's slide shifts the canvas's middle by SIDE_W/2 × side, and cx follows, so world x = 0 keeps its screen x
+      if (p < T.camGrid[1]) cam.cx = K1.cx + (SIDE_W / 2) * sideAt(p) / ZOOM_END;
       go(K3, T.camFocus[0], T.camFocus[1]);
       go(K4, T.camTree[0], T.camTree[1]);
     }

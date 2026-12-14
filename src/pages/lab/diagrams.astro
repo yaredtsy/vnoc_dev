@@ -1,0 +1,42 @@
+---
+// Lab page for E6 (plan/scroll-story-2/05): the four build-time Mermaid SVGs, small in a dummy stage, and the flight of one of them to
+// V-NOC's overlay and back. Not linked, noindex. ?p=0..1 freezes the flight of ?d= (default s4.b1). Mermaid is not on this page.
+import '@fontsource/ibm-plex-sans/latin-400.css';
+import '@fontsource/ibm-plex-sans/latin-600.css';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+import '@fontsource/ibm-plex-mono/latin-500.css';
+import '../../styles/tokens.css';
+import '../../styles/base.css';
+import '../../styles/replica.css';
+import '../../components/diagrams/diagrams.css';
+import Stage from '../../components/diagrams/Stage.astro';
+import { diagram, tourStops } from '../../demo/pi';
+
+const stops = tourStops.map((s, i) => ({ s, n: i + 1 })).filter(({ s }) => s.diagram);
+---
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Lab: diagrams</title>
+  </head>
+  <body class="lab">
+    <main class="r-fit dg-window">
+      {stops.map(({ s, n }) => (
+        <div><p class="dg-cap">{s.diagram}, small (click to play)</p><Stage stop={s} n={n} /></div>
+      ))}
+    </main>
+    <div class="dg-dim"></div>
+    <div class="r-fit dg-panel"></div>
+    {stops.map(({ s }) => <div class="dg-fly" data-id={s.diagram} set:html={diagram(s.diagram!)} />)}
+    <script>
+      import '../../components/diagrams/client';
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  .lab { --topbar-h: 0px; }
+</style>

@@ -34,12 +34,14 @@ await page.addScriptTag({ content: readFileSync(mermaidJs, 'utf8') });
 const mermaid = await page.evaluate(() => typeof __esbuild_esm_mermaid_nm.mermaid.default.render);
 if (mermaid !== 'function') throw new Error('mermaid did not load');
 for (const [id, source] of sources) {
-  const svg = await page.evaluate(async ([src, n]) => {
+  const svg = await page.evaluate(async ([src, n, html]) => {
     const m = __esbuild_esm_mermaid_nm.mermaid.default;
-    m.initialize({ startOnLoad: false, securityLevel: 'strict', theme: 'dark' });
+    // HTML_LABELS=0 renders the labels as SVG <text> (no <foreignObject>; 04 §13's fallback). The default is V-NOC's own setup (HTML labels), whose
+    // output is byte-identical to V-NOC's. Measured in E7b: SVG text does not change the cold-run frame times, so the default stands.
+    m.initialize(html ? { startOnLoad: false, securityLevel: 'strict', theme: 'dark' } : { startOnLoad: false, securityLevel: 'strict', theme: 'dark', htmlLabels: false, flowchart: { htmlLabels: false } });
     const { svg } = await m.render(`tour-${n}`, src);
     return svg;
-  }, [source, id.replace('.', '-')]);
+  }, [source, id.replace('.', '-'), process.env.HTML_LABELS !== '0']);
   if (!svg.trim().startsWith('<svg')) throw new Error(`diagram ${id} did not render`);
   writeFileSync(resolve(out, `${id}.svg`), svg.trim() + '\n');
   console.log(id, svg.length, 'bytes');

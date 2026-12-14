@@ -27,7 +27,8 @@ scroll-story-2
 │                               diagrams, the return · performance · fallbacks
 ├── 05-experiments.md           E4 – E8: the new risks, tried alone in the lab first, with pass criteria
 ├── 06-build-and-prompts.md     T1 – T8 build steps, and the prompts for Sonnet, one per step
-└── 07-open-questions.md        what needs your decision
+├── 07-open-questions.md        what needs your decision
+└── 08-backdrop.md              the website background: rails, joins, signals, glow (E9, T5)
 ```
 
 ## The chain, in one picture
@@ -66,12 +67,14 @@ Every node below is on screen when the next chapter needs it. Nothing is introdu
 |---|---|
 | Scroll story 1 (C1–C2, most of C3–C4) | ✅ built, on the home page |
 | Data for C5–C8: doc page, tour, diagrams, extra calls | ✅ T1 done (vnoc 0.5.2; file now 954 lines, two `ID:` lines) |
-| E4 row ↔ card flight | ▶ next: 06 §P-E4 |
-| E5 the doc page in the replica, scrubbed | ⏳ prompt ready |
-| E6 diagrams: build-time SVG, open and close | ⏳ prompt ready |
-| E7 tour camera and stage | ⏳ after E4–E6 |
-| E8 length and feel (by hand) | ⏳ after E7 |
-| T1 – T8 build | after the experiments |
+| E4 row ↔ card flight | ✅ passed after E4b (04 §11) |
+| E5 the doc page in the replica, scrubbed | ✅ passed (2 carry-overs into E7, 04 §12) |
+| E6 diagrams: build-time SVG, open and close | ✅ passed (04 §12) |
+| E7 tour camera and stage | ✅ passed after E7b (04 §13, §14; perf criterion changed to p99) |
+| E8 length and feel (by hand) | ✅ length kept; C1 → C2 jump fixed in E8a (04 §16) |
+| T2 – T4 build | ✅ T2, T3, T4 (04 §17 – §21): **scroll story 2 is on the home page** |
+| Left by hand | Safari scroll of the home page; commit |
+| E9 website backdrop (08) | ▶ three levels on /lab/backdrop (06 §P-E9); you pick; then T5 puts it on the home page |
 
 ## How to work with Sonnet
 

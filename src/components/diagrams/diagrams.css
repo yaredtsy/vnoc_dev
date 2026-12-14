@@ -1,0 +1,32 @@
+/* E6 lab: a dummy stage (230 design px) in V-NOC's tour-stage look, and the overlay the diagram flies to. Colours: replica.css. */
+.dg-window { width: 1100px; margin: 0 auto; padding: 24px 0 120px; display: flex; flex-direction: column; gap: 28px; }
+.dg-cap { margin: 0 0 6px; font: 12px var(--r-mono); color: #8b949e; }
+.dg-stage { height: 230px; display: flex; flex-direction: column; background: var(--r-side); border: 1px solid var(--r-line); border-radius: 6px; overflow: hidden; color: var(--r-text); font: 12.5px/1.4 var(--r-ui); -webkit-font-smoothing: antialiased; }
+.dg-head { height: 26px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-bottom: 1px solid var(--r-line); font-size: 12px; }
+.dg-dot { color: var(--r-select); font-size: 9px; }
+.dg-head b { color: var(--r-bright); }
+.dg-fn { color: var(--r-bright); font-weight: 600; }
+.dg-loc, .dg-pos { color: var(--r-muted); }
+.dg-pos { margin-left: auto; }
+.dg-body { flex: 1; display: flex; min-height: 0; }
+.dg-code { width: 60%; flex: none; margin: 0; padding: 8px 12px; overflow: hidden; border-right: 1px solid var(--r-line); font: 11px/14px var(--r-mono); color: #a8a8a8; background: var(--r-bg); }
+.dg-text { flex: 1; min-width: 0; display: flex; gap: 12px; padding: 8px 12px; }
+.dg-copy { flex: 1; min-width: 0; overflow: hidden; }
+.dg-title { margin: 0 0 6px; font-size: 13px; font-weight: 600; line-height: 1.35; color: var(--r-bright); border-left: 2px solid var(--r-select); padding-left: 8px; margin-left: -10px; }
+.dg-copy p { margin: 0 0 6px; font-size: 12.5px; line-height: 1.55; }
+.dg-copy code { font: 11px var(--r-mono); padding: 0 3px; border-radius: 3px; background: rgb(255 255 255 / 0.08); }
+/* V-NOC's .tour-diagram-drawn: 6 px padding, 1 px border, 4 px radius */
+.dg-box { flex: none; width: 168px; display: flex; padding: 6px; border: 1px solid var(--r-card-line); border-radius: 4px; cursor: zoom-in; }
+.dg-box:hover { border-color: var(--r-select); }
+.dg-slot { flex: 1; min-width: 0; }
+
+/* the one SVG per diagram: natural size, moved and scaled by transform only (client.ts) */
+.dg-fly { position: fixed; left: 0; top: 0; transform-origin: 0 0; z-index: 5; pointer-events: none; }
+.dg-fly.is-up { z-index: 30; } /* the one that flies is above the dim and the panel; the others stay in the window, under the dim */
+.dg-fly svg { display: block; width: 100% !important; height: 100% !important; max-width: none !important; }
+.dg-dim { position: fixed; inset: 0; z-index: 10; background: #000; opacity: 0; pointer-events: none; }
+/* V-NOC's .tour-overlay-body: inset 32, 1 px border, 6 px radius, the editor's background */
+.dg-panel { position: fixed; inset: 32px; z-index: 20; box-sizing: border-box; border: 1px solid var(--r-card-line); border-radius: 6px; background: var(--r-bg); opacity: 0; pointer-events: none; }
+/* base.css has a global `.label` (the site's small caps label); Mermaid's own `g.label` groups carry the same class and would take its
+   13 px mono font. Undo it inside a diagram, so the SVG draws as it does alone (and in V-NOC, which has no such rule). */
+.dg-fly .label { font: inherit; }

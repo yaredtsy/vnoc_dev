@@ -1,0 +1,27 @@
+---
+// A dummy tour stage (04 §5): a header line, a code pane on the left (60%), a text pane on the right (40%: title, text, the small
+// diagram's box). 230 design px tall. The diagram itself is not here: it is one SVG element in the fly layer (DiagramLab.astro),
+// placed over `.dg-slot` by the client script, so it can fly to the overlay without being swapped.
+import { slice, tourStops } from '../../demo/pi';
+import { inline } from './flight';
+
+interface Props { stop: (typeof tourStops)[number]; n: number }
+const { stop, n } = Astro.props;
+const code = slice(stop.lines[0], Math.min(stop.lines[1], stop.lines[0] + 13));
+---
+<section class="dg-stage" data-id={stop.diagram}>
+  <header class="dg-head">
+    <span class="dg-dot">●</span><b>{n}</b><span class="dg-fn">ƒ {stop.node}</span><span class="dg-loc">agent-loop.ts:{stop.lines[0]}</span>
+    <span class="dg-pos">stop {n} of 6</span>
+  </header>
+  <div class="dg-body">
+    <pre class="dg-code">{code}</pre>
+    <div class="dg-text">
+      <div class="dg-copy">
+        <h3 class="dg-title">{stop.title}</h3>
+        <p set:html={inline(stop.text)} />
+      </div>
+      <div class="dg-box" data-id={stop.diagram}><div class="dg-slot"></div></div>
+    </div>
+  </div>
+</section>

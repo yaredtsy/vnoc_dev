@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { callsFor, diagram, diagramIds, docExecute, slice, tour, tourStops } from './pi';
+import { callsFor, diagram, diagramIds, docExecute, lineCount, slice, tour, tourStops } from './pi';
+import { LINE_COUNT } from './pi-tree';
 
 describe('tourStops', () => {
   it('has the six stops of the plan, in order, all in agent-loop.ts', () => {
@@ -60,4 +61,8 @@ describe('call lists', () => {
     expect(callsFor('executeToolCallsSequential').map((c) => c.name)).toContain('executePreparedToolCall');
     expect(callsFor('executeToolCalls').map((c) => c.name)).toEqual(['executeToolCallsSequential', 'executeToolCallsParallel']);
   });
+});
+
+describe('pi-tree', () => {
+  it('LINE_COUNT is the length of agent-loop.ts', () => expect(LINE_COUNT).toBe(lineCount));
 });

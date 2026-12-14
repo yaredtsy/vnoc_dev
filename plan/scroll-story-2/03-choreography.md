@@ -3,6 +3,7 @@
 ```
 choreography
 ├── 0. how to read the tables      local time t, overlap, easing names
+├── 0b. C1 → C2                 the column lands where the grid starts
 ├── 1. C3 focus                    the row rises; the card goes big and to the side; a beat; it opens
 ├── 2. C4 show calls               rows lift off and become cards
 ├── 3. C5 read the slice           close, the ring slides along the edge, open
@@ -20,6 +21,20 @@ choreography
   ends) · **reveal** (clip) `easeInOutCubic`.
 - **A hold** is a stretch where nothing moves: every chapter ends with one (≥ 0.10), so a reader who stops scrolling sees a settled
   frame and the anchors land on it.
+
+## 0b. C1 → C2 · the column lands where the grid starts (E8 fix)
+
+E8 (by hand): at the end of C1 the column of 24 sits centred; then in C2's first 30 % it slides ≈ 150 px left (p 0.190 – 0.218,
+measured) before the grid spreads. It reads as a correction, not as motion. Rule:
+- **The fold carries the column to its C2 place.** Over C1's last stretch (the fold's tail, t ≈ 0.75 – 0.95 of C1, while the zoom
+  goes to 0.6) the camera's `cx` eases (camera easing) so the column ends C1 at the screen x it has when C2 *starts* spreading:
+  the x of grid column 1 in G3, with the side bar's 180 already accounted for. C1 still ends with its hold; nothing moves in it.
+- **C2 does not move the column sideways.** The C2 zoom (0.6 → fit) is anchored on the column's left edge, so the cards of grid
+  column 1 keep their screen x (± 1 px) through C2; the cards of columns 2 and 3 travel right out of it; the side bar slides in
+  over the empty space on the left. No card's screen x may move left in C2.
+- The same fix applies to scroll story 1 (`fold`, the home page): C1 – C2 equality between `/lab/fold` and `/lab/circle` stays.
+- **Built (E8a):** the zoom is 0.85 from the fold's end, so C2 changes only `cx` (by side bar / 2 ÷ zoom) and `cy`; the column
+  glides over p ≈ 0.125 – 0.186 and holds 323.8 px through C2 (04 §16).
 
 ## 1. C3 · Focus (110vh)
 
@@ -47,7 +62,7 @@ position, scale and look are interpolated between the row's box (window space) a
 | 0.14 – 0.62 | **four flights**, staggered 0.10, each 0.18 long. A flight: (1) the row brightens and **lifts** (scale 1.04, a 1-px border appears) over its first 15%; (2) it **travels** on a gentle arc (control point above the straight line, so it reads as a throw, not a slide) to its slot in column 2, while it **morphs**: width 180 → 240, height 22 → 46, the row's look cross-fades into the card's look (stripe, name, the second line `lines … · called at N`) between 30% and 70% of the travel; (3) it **lands** with *arrive*. The row in the side bar stays, marked as on the canvas (the small count badge, as the product does) |
 | as each lands | its dashed edge draws from runLoop's lit call-site line to the card's left middle (mask draw, scroll story 1 §7), over 0.06 |
 | 0.60 – 0.66 | `executeToolCalls` card: `▸ 2 calls` → `▾`; two child rows fade in under it in the side bar |
-| 0.64 – 0.82 | two flights to column 3 (`…Sequential`, `…Parallel`), staggered 0.08; edges draw |
+| 0.64 – 0.90 | two flights to column 3, bottom card first (`…Parallel` 0.64 – 0.82, then `…Sequential` 0.72 – 0.90), entering from above; edges draw |
 | 0.80 – 0.92 | the side bar slides out to the left; the camera fits the whole tree (zoom ≈ 1.075, scroll story 1 "After E2b") |
 | 0.92 – 1.00 | hold (= scroll story 1's F8) |
 
@@ -114,7 +129,7 @@ their callees fly.
 |---|---|---|
 | 0.00 – 0.15 | the tour stage slides down and away (*leave*); the canvas frame grows back | — |
 | 0.05 – 0.25 | the route cross-fades into the **structure tree**: every row of `tree.json`, in tree order; rows of nodes still on the canvas are dim (they are "away") | pulls back to fit all 9 cards |
-| 0.25 – 0.75 | **nine flights home**, the reverse of C4: each card lifts, travels on an arc to **its own row** in the tree, morphing card → row, and lands; its row lights up (opacity 0.4 → 1, a short highlight that fades). Order: the last stop first (`executePreparedToolCall`), back along the tour, then the call-tree cards, runLoop last. Stagger 0.05, each 0.16. Edges and route lines retract (the mask draw reversed) as their cards leave | — |
+| 0.25 – 0.75 | **nine flights home**, the reverse of C4: each card lifts, travels on an arc to **its own row** in the tree, morphing card → row, and lands; its row lights up (opacity 0.4 → 1, a short highlight that fades). Order (E7): executePreparedToolCall, …Sequential, …Parallel, executeToolCalls, streamAssistantResponse, failToolCalls…, runAgentLoop, declareToolChanges, runLoop last. Each 0.10, one every 0.05, over 0.25 – 0.80. Edges and route lines retract (the mask draw reversed) as their cards leave | — |
 | 0.70 – 0.88 | the empty canvas fades; the **editor returns**: tab bar slides back, the code of `agent-loop.ts` at line 1 fades in, the ruler and `953 lines` return. The side bar keeps the tree; nothing is selected | the camera is reset to the editor's (line 1, zoom 1) under the fade, so no camera move is seen |
 | 0.88 – 1.00 | hold on G20 | |
 

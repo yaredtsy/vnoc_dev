@@ -1,167 +1,204 @@
 ---
-// One prepared state of the replica per scene of the story (plan/06 §4). Static: the island of P3–P5 animates between these.
+// One still of the replica per scene of the story (plan/scroll-story-2/04 §9): a chapter's settled frame, for reduced motion, no JS and phones.
+// Everything on the canvas is placed by the animation's own layout (../circle/scenes.ts: the fold's model, the call tree's slots, the tour's map,
+// the cameras), not by hand. Eight scenes: file, structure, focus, calls, read, docs, tours, back; agents and search are the home page's own.
 import Window from './Window.astro';
+import Still from './Still.astro';
 import CodeLines from './CodeLines.astro';
 import Card from './Card.astro';
 import Tree from './Tree.astro';
-import { node, functions, runLoopCalls, executeCalls, tour, doc, terminal, lineCount, FILE } from '../../demo/pi';
-import callsRunLoop from '../../demo/pi/calls-runLoop.json';
+import { node, functions, runLoopCalls, executeCalls, tour, terminal, lineCount, slice, docExecute, diagram } from '../../demo/pi';
+import { CARD_H, CARD_W, CODE_FROM, CODE_LINE, CODE_PAD, BODY_TOP, GRID_GAP, OH, OW, SCROLL_TO } from '../fold/constants';
+import { VH, VW, cameras, modelOf, positions, view } from '../circle/scenes';
+import { EXEC_OH, ROUTE_SEGS, STOP_NODE } from '../circle/constants';
+import { docShadow } from '../circle/docshadow';
+import { stepViews } from '../circle/stepview';
 
-export type SceneId = 'file' | 'structure' | 'focus' | 'calls' | 'docs' | 'tours' | 'agents' | 'search';
-interface Props { scene: SceneId; w?: number; h?: number; side?: boolean }
+export type SceneId = 'file' | 'structure' | 'focus' | 'calls' | 'read' | 'docs' | 'tours' | 'back' | 'agents' | 'search';
+interface Props { scene: SceneId; w?: number; h?: number }
 const { scene, h = 500 } = Astro.props;
-// The calls scene needs room for three columns of long names: a wider window, scaled down the same way.
-const w = scene === 'calls' ? 880 : (Astro.props.w ?? 760);
+const w = Astro.props.w ?? 760; // the legacy scenes (agents, search) are drawn 760 wide
 
-const run = node('runLoop');
 const crumbsFile = ['agent', 'src', 'agent-loop.ts'];
 const crumbsRun = [...crumbsFile, 'runLoop'];
-
-// --- the grid of functions (structure, search)
-const grid = functions.map((f, i) => ({ f, x: 16 + (i % 3) * 164, y: 16 + Math.floor(i / 3) * 56 }));
+const crumbsExec = [...crumbsFile, 'executeToolCalls'];
 const searchHits = ['emitToolExecutionEnd', 'emitToolResultMessage', 'emitToolExecutionUpdate'];
 
-// --- calls: runLoop on the left, what it calls in a column, executeToolCalls opened into a third
-const CODE_FROM = 259, CODE_TO = 281, LINE_H = 16;
-const runCard = { x: 16, y: 22, w: 290 };
-const deeper = Object.fromEntries(
-  (callsRunLoop as any).root.children.map((c: any) => [c.name, (c.children ?? []).length]),
-);
-const col2 = runLoopCalls.map((c, i) => ({ ...c, n: node(c.name), x: 350, y: 30 + i * 96, w: 250 }));
-const col3 = executeCalls.map((c, i) => ({ ...c, n: node(c.name), x: 630, y: 300 + i * 84, w: 206 }));
-const exec = col2.find((c) => c.name === 'executeToolCalls')!;
-const lineY = (line: number) =>
-  line >= CODE_FROM && line <= CODE_TO ? runCard.y + 31 + 6 + (line - CODE_FROM) * LINE_H + LINE_H / 2 : runCard.y + 15;
+// --- the layout: the same numbers as the animation's
+const model = modelOf();
+const POS = positions(model);
+const { K3, K5, KOV, STOPS } = cameras(model, POS);
+const K2 = model.K2, K4 = model.K4;
+const PW = 400; // a phone's canvas is 400 wide; its height is its crop's (the window is as tall as the crop)
+const PHV = { file: 400, structure: 416, focus: 484, calls: 484, read: 344, docs: 496, tours: 472, back: 472 };
+const D = (cam: { cx: number; cy: number; s: number }, o: { side?: number; docs?: number; stage?: number } = {}) => view(cam, { w: VW, h: VH, ...o });
+const P = (cam: { cx: number; cy: number; s: number }, h: number) => view(cam, { w: PW, h });
+const pc = (cx: number, cy: number, s: number) => ({ cx, cy, s });
+const { TX, TY } = model;
+const fns = functions; // model.cards[k] is functions[k]
+const sig = (k: number) => slice(fns[k].lines![0], fns[k].lines![0]).trim();
+const callOf = (name: string) => [...runLoopCalls, ...executeCalls].find((c) => c.name === name);
 const curve = (x1: number, y1: number, x2: number, y2: number) => {
   const m = (x1 + x2) / 2;
   return `M${x1} ${y1} C${m} ${y1} ${m} ${y2} ${x2} ${y2}`;
 };
-const callLines = runLoopCalls.map((c) => c.line);
-
-// --- tours
-const steps = tour.steps;
-const current = steps.findIndex((s) => s.id === 's4.b1');
-const step = steps[current];
-const stopIndex = tour.stops.findIndex((s) => s.id === step.stop);
-// The tour map: the stops as a snake, three to a row.
-const mapPos = (i: number) => {
-  const row = Math.floor(i / 3), col = row % 2 === 0 ? i % 3 : 2 - (i % 3);
-  return { x: 18 + col * 166, y: 18 + row * 64 };
+// an open card's code: the line of a call, in world coordinates (a call off the card's code sits on its head)
+const BODY_H = (oh: number) => oh - BODY_TOP - 27; // the head and the foot are not code
+const lineY = (cardY: number, from: number, oh: number, line: number) => {
+  const n = Math.floor((BODY_H(oh) - 2 * CODE_PAD) / CODE_LINE);
+  return line >= from && line < from + n ? cardY + BODY_TOP + CODE_PAD + (line - from) * CODE_LINE + CODE_LINE / 2 : cardY + 15;
 };
-const short = (q: string) => q.replace(/^Agent\./, 'Agent.');
+const codeLines = (oh: number) => Math.ceil((BODY_H(oh) - CODE_PAD) / CODE_LINE);
+const run = node('runLoop');
+const exec = node('executeToolCalls');
+const col2 = runLoopCalls.map((c) => ({ ...c, n: node(c.name), ...POS[c.name as keyof typeof POS] }));
+const col3 = executeCalls.map((c) => ({ ...c, n: node(c.name), ...POS[c.name as keyof typeof POS] }));
+const execPos = POS.executeToolCalls;
+const execX = execPos.x + CARD_W - OW; // executeToolCalls opens to the left: anchored by its right edge
+const nCode = codeLines(OH);
+const grid = functions.map((f, i) => ({ f, x: 16 + (i % 3) * 164, y: 16 + Math.floor(i / 3) * 56 })); // the home page's search scene (its own, small)
+const sub = (c: { n: { lines: number[] }; line: number }) => `${c.n.lines[0]}–${c.n.lines[1]} · called at ${c.line}`;
+
+// --- the tour: stop 2 (runLoop), as in C8, on the overview with the stage up
+const sv = stepViews();
+const STOP_AT = 1;
+const stop = sv[STOP_AT];
+const allStops = tour.stops.map((st) => ({ name: st.qualname, inFile: st.path.endsWith('agent-loop.ts') }));
+const nine = Object.entries(POS) as [string, { x: number; y: number }][];
+const stopSet = new Set<string>(STOP_NODE);
+const docFile = docExecute.file.replace(/^(\.vnoc\/nodes\/).*(\/[^/]+)$/, '$1…$2');
+const shadow = docShadow(docExecute.html, false);
+const finalStatus = 'Done. Both lanes returned results 1, 2, 3, in the order of the calls.';
 ---
 {scene === 'file' && (
-  <Window w={w} h={h} title="agent-loop.ts">
-    <div class="r-editor">
-      <div class="r-tabs"><span class="r-tab on">agent-loop.ts</span></div>
-      <div class="r-editor-body">
-        <CodeLines from={128} to={153} />
-        <div class="r-ruler" aria-hidden="true"><span style={`top:${(128 / lineCount) * 100}%;height:${(26 / lineCount) * 100}%`}></span></div>
-      </div>
-      <div class="r-status"><span>{FILE}</span><span>{lineCount} lines</span></div>
-    </div>
-  </Window>
+  <Still id="file" crumbs={crumbsFile} lines={lineCount} ph={PHV.file} d={D(K2)} p={P(K2, PHV.file)}>
+    <Fragment slot="code">
+      <div class="sc-code"><CodeLines from={1} to={40} /></div>
+      <div class="sc-ruler" aria-hidden="true"><span style={`top:0;height:${(38 / lineCount) * 100}%`}></span></div>
+    </Fragment>
+  </Still>
 )}
 
-{scene === 'structure' && (
-  <Window w={w} h={h} crumbs={crumbsFile}>
-    <Tree selected="runLoop" />
-    <div class="r-canvas">
-      {grid.map(({ f, x, y }) => (
-        <Card name={f.name} sub={`lines ${f.lines![0]}–${f.lines![1]}`} x={x} y={y} w={156} state={f.name === 'runLoop' ? 'selected' : undefined} />
+{scene === 'structure' && (() => {
+  const d = D(K2, { side: 1 });
+  const ph = pc(model.GX + (2 * CARD_W + GRID_GAP) / 2, K2.cy, (PW - 24) / (2 * CARD_W + GRID_GAP));
+  return (
+    <Still id="structure" crumbs={crumbsFile} lines={lineCount} ph={PHV.structure} d={d} p={P(ph, PHV.structure)}>
+      {fns.map((f, k) => (
+        <Card name={f.name} lines={f.lines} x={model.slotX(k)} y={model.slotY(k)} w={CARD_W} h={CARD_H} sub={sig(k)} state={f.name === 'runLoop' ? 'selected' : undefined} />
       ))}
-    </div>
-  </Window>
-)}
+      <div slot="side" class="sc-sb"><Tree selected="runLoop" /></div>
+    </Still>
+  );
+})()}
 
 {scene === 'focus' && (
-  <Window w={w} h={h} crumbs={crumbsRun}>
-    <Tree selected="runLoop" only={['runLoop']} heading="Structure · focused" />
-    <div class="r-canvas">
-      <Card name="runLoop" lines={run.lines} x={22} y={20} w={474} state="selected" docs={1} calls={runLoopCalls.length}>
-        <CodeLines from={173} to={194} />
-      </Card>
-    </div>
-  </Window>
+  <Still id="focus" crumbs={crumbsRun} lines={lineCount} ph={PHV.focus} d={D(K3, { side: 1 })} p={P(pc(TX + OW / 2, TY + PHV.focus / 2 / 0.97 - 8, 0.97), PHV.focus)}>
+    <Card name="runLoop" lines={run.lines} x={TX} y={TY} w={OW} h={OH} state="selected" docs={1} calls={runLoopCalls.length}>
+      <CodeLines from={CODE_FROM} to={CODE_FROM + nCode - 1} />
+    </Card>
+    <div slot="side" class="sc-sb"><Tree selected="runLoop" only={['runLoop']} heading="Structure · focused" /></div>
+  </Still>
 )}
 
 {scene === 'calls' && (
-  <Window w={w} h={h} crumbs={crumbsRun}>
-    <div class="r-canvas">
-      <svg class="r-edges" width={w - 40} height={h - 32} aria-hidden="true">
-        {col2.map((c) => <path d={curve(runCard.x + runCard.w, lineY(c.line), c.x, c.y + 18)} />)}
-        {col3.map((c) => <path d={curve(exec.x + exec.w, exec.y + 18, c.x, c.y + 18)} />)}
-      </svg>
-      <Card name="runLoop" lines={run.lines} x={runCard.x} y={runCard.y} w={runCard.w} state="selected" docs={1} calls={runLoopCalls.length} open>
-        <CodeLines from={CODE_FROM} to={CODE_TO} lit={callLines.map((l) => [l, l] as [number, number])} />
-      </Card>
-      {col2.map((c) => (
-        <Card name={c.name} x={c.x} y={c.y} w={c.w} sub={`lines ${c.n.lines[0]}–${c.n.lines[1]}, called at line ${c.line}`} calls={deeper[c.name]} open={c.name === 'executeToolCalls'} />
-      ))}
-      {col3.map((c) => (
-        <Card name={c.name} x={c.x} y={c.y} w={c.w} sub={`lines ${c.n.lines[0]}–${c.n.lines[1]}, called at line ${c.line}`} />
-      ))}
-    </div>
-  </Window>
+  <Still id="calls" crumbs={crumbsRun} lines={lineCount} ph={PHV.calls} d={D(K4)} p={P(pc(TX + OW / 2, TY + PHV.calls / 2 / 0.97 - 8, 0.97), PHV.calls)}>
+    <svg class="sc-edges" width="1" height="1" aria-hidden="true">
+      {col2.map((c) => <path d={curve(TX + OW, lineY(TY, SCROLL_TO, OH, c.line), c.x, c.y + CARD_H / 2)} />)}
+      {col3.map((c) => <path d={curve(POS.executeToolCalls.x + CARD_W, POS.executeToolCalls.y + CARD_H / 2, c.x, c.y + CARD_H / 2)} />)}
+    </svg>
+    <Card name="runLoop" lines={run.lines} x={TX} y={TY} w={OW} h={OH} state="selected" docs={1} calls={runLoopCalls.length} open>
+      <CodeLines from={SCROLL_TO} to={SCROLL_TO + nCode - 1} lit={runLoopCalls.map((c) => [c.line, c.line] as [number, number])} />
+    </Card>
+    {col2.map((c) => <Card name={c.name} lines={c.n.lines} x={c.x} y={c.y} w={CARD_W} h={CARD_H} sub={sub(c)} />)}
+    {col3.map((c) => <Card name={c.name} lines={c.n.lines} x={c.x} y={c.y} w={CARD_W} h={CARD_H} sub={sub(c)} />)}
+  </Still>
 )}
 
-{scene === 'docs' && (
-  <Window w={w} h={h} crumbs={crumbsRun}>
-    <div class="r-canvas narrow">
-      <Card name="runLoop" lines={run.lines} x={18} y={22} w={404} state="selected" docs={1} calls={runLoopCalls.length}>
-        <CodeLines from={168} to={189} lit={[[171, 171]]} />
-      </Card>
-    </div>
-    <aside class="r-panel">
-      <div class="r-side-head">Docs <span class="r-on">runLoop</span></div>
-      <div class="r-doc">
-        <div class="r-h">{doc.title}</div>
-        <div class="r-doc-body" set:html={doc.html} />
+{(scene === 'read' || scene === 'docs') && (() => {
+  const docs = scene === 'docs';
+  return (
+    <Still id={scene} crumbs={crumbsExec} lines={lineCount} ph={PHV[scene]} d={D(K5, { docs: docs ? 1 : 0 })} p={P({ ...K5, s: 0.97 }, PHV[scene])}>
+      <svg class="sc-edges" width="1" height="1" aria-hidden="true">
+        {col2.map((c) => <path d={curve(TX + CARD_W, TY + CARD_H / 2, c.x, c.y + CARD_H / 2)} />)}
+        {col3.map((c) => <path d={curve(execPos.x + CARD_W, lineY(execPos.y, exec.lines[0], EXEC_OH, c.line), c.x, c.y + CARD_H / 2)} />)}
+      </svg>
+      <div class="sc-dimmed">
+        <Card name="runLoop" lines={run.lines} x={TX} y={TY} w={CARD_W} h={CARD_H} sub={sig(model.heroK)} />
+        {col2.filter((c) => c.name !== 'executeToolCalls').map((c) => <Card name={c.name} lines={c.n.lines} x={c.x} y={c.y} w={CARD_W} h={CARD_H} sub={sub(c)} />)}
+        {col3.map((c) => <Card name={c.name} lines={c.n.lines} x={c.x} y={c.y} w={CARD_W} h={CARD_H} sub={sub(c)} />)}
       </div>
-      <div class="r-doc-path" title={doc.file}>.vnoc/nodes/4N/1J9YWX…/why-a-cut-off-reply-fails-its-tool-calls.md</div>
-    </aside>
-  </Window>
-)}
+      <Card name="executeToolCalls" lines={exec.lines} x={execX} y={execPos.y} w={OW} h={EXEC_OH} state="ring" docs={1} calls={executeCalls.length} open>
+        <CodeLines from={exec.lines[0]} to={exec.lines[1]} lit={executeCalls.map((c) => [c.line, c.line] as [number, number])} />
+      </Card>
+      <div slot="docs" class={docs ? 'sc-docs' : 'sc-none'}>
+        {docs && (
+          <>
+            <div class="dhead"><span class="dt">Docs</span><span class="dn">· executeToolCalls</span></div>
+            <div class="dwrap">
+              <div class="dstatus">{finalStatus}</div>
+              <div class="dbody"><div class="dpage"><div class="doc-host"><template shadowrootmode="open"><Fragment set:html={shadow} /></template></div></div></div>
+            </div>
+            <div class="dfoot"><span>{docFile}</span></div>
+          </>
+        )}
+      </div>
+    </Still>
+  );
+})()}
 
-{scene === 'tours' && (
-  <Window w={w} h={h} crumbs={['Tour', tour.title]} active="tours">
-    <aside class="r-side route">
-      <div class="r-side-head">Tours</div>
-      <div class="r-route-title">{tour.title}</div>
-      <ol class="r-route">
-        {tour.stops.map((s, i) => (
-          <li class:list={{ cur: i === stopIndex, done: i < stopIndex }}>
-            <span class="n">{i + 1}</span><span class="nm">{short(s.qualname)}</span>
-          </li>
-        ))}
-      </ol>
-      <div class="r-route-meta">pinned at bb08668 · written by pi</div>
-    </aside>
-    <div class="r-canvas tour">
-      <svg class="r-edges route" width={520} height={190} aria-hidden="true">
-        <polyline points={tour.stops.map((_, i) => { const p = mapPos(i); return `${p.x + 75},${p.y + 15}`; }).join(' ')} />
+{scene === 'tours' && (() => {
+  const ph = pc(0, 0, 1);
+  return (
+    <Still id="tours" crumbs={['Tour', tour.title]} active="tours" lines={lineCount} ph={PHV.tours} d={D(KOV, { side: 1, stage: 1 })} p={P(ph, PHV.tours)}>
+      <svg class="sc-edges dim" width="1" height="1" aria-hidden="true">
+        {col2.map((c) => <path d={curve(TX + CARD_W, TY + CARD_H / 2, c.x, c.y + CARD_H / 2)} />)}
+        {col3.map((c) => <path d={curve(execPos.x + CARD_W, execPos.y + CARD_H / 2, c.x, c.y + CARD_H / 2)} />)}
       </svg>
-      {tour.stops.map((s, i) => {
-        const p = mapPos(i);
-        return <Card name={short(s.qualname)} x={p.x} y={p.y} w={150} state={i === stopIndex ? 'ring' : i > stopIndex ? 'dim' : undefined} />;
+      <svg class="sc-routes" width="1" height="1" aria-hidden="true" style="position:absolute;left:0;top:0;overflow:visible">
+        {ROUTE_SEGS.map(([a, b]) => <path d={curve(STOPS[a].x + CARD_W, STOPS[a].y + CARD_H / 2, STOPS[b].x, STOPS[b].y + CARD_H / 2)} />)}
+      </svg>
+      {nine.map(([name, q]) => {
+        const f = fns.find((x) => x.name === name)!;
+        const c = callOf(name);
+        return <Card name={name} lines={f.lines} x={q.x} y={q.y} w={CARD_W} h={CARD_H} sub={c ? sub({ n: node(name), line: c.line }) : sig(fns.indexOf(f))} state={name === STOP_NODE[STOP_AT] ? 'ring' : stopSet.has(name) ? undefined : 'dim'} />;
       })}
-      <div class="r-stage">
-        <div class="r-stage-code">
-          <CodeLines from={245} to={262} lit={[step.lines as [number, number]]} />
-        </div>
-        <div class="r-stage-text">
-          <div class="r-stage-where">Stop {stopIndex + 1} of {tour.stops.length} · runLoop</div>
-          <div class="r-h">{step.title}</div>
-          <p>{step.text}</p>
-          <div class="r-stage-nav">
-            <span class="r-btn">‹ Prev</span>
-            <span class="r-count">{current + 1} / {steps.length}</span>
-            <span class="r-btn primary">Next ›</span>
+      <div slot="side" class="sc-sb">
+        <aside class="r-side">
+          <div class="r-side-head">Tour</div>
+          <div class="r-route-title">{tour.title}</div>
+          <ul class="r-route">
+            {allStops.map((st, i) => (
+              <li class:list={[st.inFile ? '' : 'away', { cur: i - 2 === STOP_AT, done: i - 2 >= 0 && i - 2 < STOP_AT }]}>
+                <span class="n">{i + 1}</span><span class="nm">{st.name}</span>{!st.inFile && <span class="rf">agent.ts</span>}
+              </li>
+            ))}
+          </ul>
+          <div class="r-route-meta">by {tour.author} · pinned at bb08668 · 8 stops, 6 in this file</div>
+        </aside>
+      </div>
+      <div slot="stage" class="sc-stage">
+        <header class="th"><span class="td">●</span><b>{stop.n}</b><span class="tf">ƒ {stop.node}</span><span class="tl">{stop.where}</span><span class="tp">stop {stop.n} of 6</span></header>
+        <div class="tb">
+          <div class="tcode"><CodeLines from={stop.from} to={stop.to} lit={stop.lit} /></div>
+          <div class="ttext">
+            <div class="tcopy"><h4>{stop.title}</h4><p set:html={stop.html} /></div>
+            {stop.diagram && <div class="tbox"><div class="tslot" set:html={diagram(stop.diagram)} /></div>}
           </div>
         </div>
       </div>
-    </div>
-  </Window>
+    </Still>
+  );
+})()}
+
+{scene === 'back' && (
+  <Still id="back" crumbs={crumbsFile} lines={lineCount} ph={PHV.back} d={D(K2)} p={P(K2, PHV.back)}>
+    <Fragment slot="code">
+      <div class="sc-code right"><CodeLines from={1} to={40} /></div>
+      <div class="sc-ruler" aria-hidden="true"><span style={`top:0;height:${(38 / lineCount) * 100}%`}></span></div>
+    </Fragment>
+    <div slot="side" class="sc-sb"><Tree /></div>
+  </Still>
 )}
 
 {scene === 'agents' && (

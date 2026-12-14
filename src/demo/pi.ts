@@ -2,9 +2,8 @@
 // Every file in ./pi/ was produced by the real `vnoc` CLI (see scripts/demo-data/capture.sh), except tour.jsonl, which pi wrote
 // with V-NOC in the pi film (vnoc-pi-film/tools/media/demo/tours-pi/). Nothing here is typed by hand.
 import source from './pi/agent-loop.ts.txt?raw';
-import tree from './pi/tree.json';
-import callsRunLoop from './pi/calls-runLoop.json';
-import callsExecute from './pi/calls-executeToolCalls.json';
+import { rows, counts, callsOf, runLoopCalls, executeCalls, topLevel, functions, type Row } from './pi-tree';
+export type { Kind, Row } from './pi-tree';
 import callsRunAgentLoop from './pi/calls-runAgentLoop.json';
 import callsSequential from './pi/calls-executeToolCallsSequential.json';
 import docFiles from './pi/doc-files.json';
@@ -22,13 +21,7 @@ export const lineCount = lines.length;
 /** Lines a..b (1-based, inclusive) of agent-loop.ts. */
 export const slice = (a: number, b: number) => lines.slice(a - 1, b).join('\n');
 
-export type Kind = 'file' | 'class' | 'function';
-export type Row = { depth: number; kind: Kind; name: string; location: string; lines: [number, number] | null; docs: number };
-
-export const rows = (tree.rows as Row[]).slice(1);
-export const topLevel = rows.filter((r) => r.depth === 1);
-export const functions = topLevel.filter((r) => r.kind === 'function');
-export const counts = tree.rows[0].counts as { classes: number; functions: number };
+export { rows, counts, topLevel, functions, runLoopCalls, executeCalls };
 
 export function node(name: string): Row & { lines: [number, number] } {
   const r = topLevel.find((x) => x.name === name);
@@ -37,11 +30,6 @@ export function node(name: string): Row & { lines: [number, number] } {
 }
 
 // Calls, as `vnoc calls --json` gives them. Call sites are 0-based LSP positions: +1 for a line number.
-type CallNode = { name: string; kind: string; call_sites: { start: { line: number } }[]; children?: CallNode[] };
-const callsOf = (root: CallNode) =>
-  (root.children ?? []).map((c) => ({ name: c.name, line: (c.call_sites[0]?.start.line ?? -1) + 1 }));
-export const runLoopCalls = callsOf((callsRunLoop as any).root);
-export const executeCalls = callsOf((callsExecute as any).root);
 export const runAgentLoopCalls = callsOf((callsRunAgentLoop as any).root);
 export const executeSequentialCalls = callsOf((callsSequential as any).root);
 const callLists = {

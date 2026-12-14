@@ -1,5 +1,5 @@
 // The real page's groups (agent-loop.ts from the demo data), with the callee tables, for the unit tests.
-import { executeCalls, functions, lineCount, runLoopCalls } from '../../demo/pi';
+import { LINE_COUNT as lineCount, executeCalls, functions, runLoopCalls } from '../../demo/pi-tree';
 import { type Spec, groupsFromFunctions } from './schedule';
 
 export const FN_COUNT = functions.length;

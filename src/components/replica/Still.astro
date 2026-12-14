@@ -1,0 +1,124 @@
+---
+// The shell of a still of scroll story 2's window (plan/scroll-story-2/04 §9): the animation's own window (1100 × 700, tab bar, status bar), a
+// canvas of 1060 × 612 design px with a world in it, placed by a camera, and the places the side bar, the docs panel and the tour stage take.
+// The cameras are numbers made by ../circle/scenes.ts: the same ones as the animation's. On a phone (≤ 767 px) the window is drawn 400 wide
+// instead (so that its code is ≥ 9 px on screen) and the camera is the phone's.
+import Window from './Window.astro';
+import { VH, VW } from '../circle/scenes';
+
+type Cam = { x: number; y: number; s: number };
+interface Props {
+  id: string;
+  crumbs?: string[];
+  active?: 'structure' | 'search' | 'tours';
+  d: Cam; // the world's place on the canvas, desktop
+  p: Cam; // … and on a phone
+  lines: number;
+  ph: number; // a phone's canvas height: the window is 400 wide and as tall as its crop (+ 88 of chrome)
+  tab?: string;
+}
+const { id, crumbs, active, d, p, lines, ph, tab = 'agent-loop.ts' } = Astro.props;
+const PHONE_W = 400;
+const phoneCss = `@media (max-width: 767px) { .sc-${id} .r-frame { aspect-ratio: ${PHONE_W} / ${ph + 88} !important; } .sc-${id} .r-win { height: ${ph + 88}px !important; } }`;
+const n = (x: number) => +x.toFixed(3);
+const vars = `--dx:${n(d.x)};--dy:${n(d.y)};--ds:${n(d.s)};--px:${n(p.x)};--py:${n(p.y)};--ps:${n(p.s)}`;
+---
+<style is:inline set:html={phoneCss}></style>
+<Window w={VW + 40} h={VH + 88} crumbs={crumbs} active={active} class={`sc sc-${id}`}>
+  <div class="r-editor">
+    <div class="r-tabs"><span class="r-tab on">{tab}</span></div>
+    <div class="sc-vp" style={vars}>
+      <div class="sc-world"><slot /></div>
+      <slot name="code" />
+      <slot name="side" />
+      <slot name="docs" />
+      <slot name="stage" />
+    </div>
+    <div class="r-status"><span>{lines} lines</span><span>TypeScript</span></div>
+  </div>
+</Window>
+
+<style is:global>
+  .sc .sc-vp {
+    flex: 1; position: relative; overflow: hidden; min-height: 0;
+    background: var(--r-bg) radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1.2px) 0 0 / 20px 20px;
+  }
+  .sc .sc-world { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; transform: translate(calc(var(--dx) * 1px), calc(var(--dy) * 1px)) scale(var(--ds)); }
+  .sc .sc-world .r-card { box-sizing: border-box; }
+  .sc .sc-world .r-card.body { display: flex; flex-direction: column; }
+  .sc .sc-world .r-card-body { flex: 1; min-height: 0; overflow: hidden; }
+  .sc .sc-world .r-card-foot { flex: none; }
+  .sc .sc-edges { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+  .sc .sc-edges path { fill: none; stroke: var(--r-edge); stroke-width: 1.5; stroke-dasharray: 5 4; }
+  .sc .sc-edges.dim { opacity: 0.3; }
+  .sc .sc-routes path { fill: none; stroke: var(--r-green); stroke-width: 2.5; stroke-linecap: round; opacity: 0.85; }
+  .sc .sc-dimmed { opacity: 0.5; }
+  .sc .sc-world .r-sub b { font-weight: 400; color: var(--r-muted); }
+  /* the side bar, over the canvas's left */
+  .sc .sc-sb { position: absolute; left: 0; top: 0; bottom: 0; width: 220px; z-index: 2; background: var(--r-side); border-right: 1px solid var(--r-line); overflow: hidden; }
+  .sc .sc-sb .r-side { width: 220px; height: 100%; border: 0; }
+  .sc .sc-sb .r-route li.away { opacity: 0.5; }
+  .sc .sc-sb .r-route li .rf { margin-left: auto; font: 10px var(--r-mono); color: var(--r-faint); }
+  .sc .sc-sb .r-route-meta { padding: 10px 14px; }
+  .sc .sc-sb .r-route li { padding-left: 14px; }
+  /* the editor's code (the file, back) */
+  .sc .sc-code { position: absolute; left: 0; top: 0; bottom: 0; right: 14px; overflow: hidden; padding-top: 4px; background: var(--r-bg); }
+  .sc .sc-code .r-code pre { font-size: 12px; line-height: 16.5px; }
+  .sc .sc-code.right { left: 220px; }
+  .sc .sc-ruler { position: absolute; top: 0; right: 0; bottom: 0; width: 14px; border-left: 1px solid var(--r-line); background: var(--r-bg); }
+  .sc .sc-ruler span { position: absolute; left: 2px; right: 2px; min-height: 8px; background: rgb(121 121 121 / 0.45); }
+  /* the docs panel: pi's page in a shadow root, scrolled to its end (the figure, then Detail with its first <details> open) */
+  .sc .sc-docs { position: absolute; right: 0; top: 0; bottom: 0; width: 380px; z-index: 3; display: flex; flex-direction: column; background: var(--r-bg); border-left: 1px solid var(--r-line); }
+  .sc .sc-none { display: none; }
+  .sc .dhead { flex: none; height: 30px; display: flex; align-items: center; gap: 6px; padding: 0 12px; background: var(--r-side); border-bottom: 1px solid var(--r-line); font-size: 11px; white-space: nowrap; }
+  .sc .dhead .dt { font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: #bbb; }
+  .sc .dhead .dn { color: var(--r-muted); }
+  .sc .dwrap { flex: 1; min-height: 0; position: relative; }
+  /* the page is scrolled to its figure (the panel's status line above it, as in the animation) by a scroll snap: no script, no measured number */
+  .sc .dbody { position: absolute; inset: 68px 0 0 0; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; }
+  .sc .dbody::-webkit-scrollbar { display: none; }
+  .sc .dpage { width: 100%; }
+  .sc .doc-host { display: block; width: 100%; }
+  .sc .dstatus { position: absolute; left: 0; right: 0; top: 0; z-index: 2; height: 68px; padding: 8px 18px 0; background: var(--r-bg); border-bottom: 1px solid var(--r-line); font: 13px/1.5 var(--r-ui); color: var(--r-text); overflow: hidden; box-sizing: border-box; }
+  .sc .dfoot { flex: none; padding: 7px 12px; border-top: 1px solid var(--r-line); background: var(--r-side); font: 10.5px var(--r-mono); color: var(--r-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* the tour stage: 230 design px at the bottom of the canvas, right of the side bar */
+  .sc .sc-stage { position: absolute; left: 220px; right: 0; bottom: 0; height: 230px; z-index: 4; display: flex; flex-direction: column; background: var(--r-side); border-top: 1px solid var(--r-line); font: 12.5px/1.4 var(--r-ui); color: var(--r-text); overflow: hidden; }
+  .sc .th { height: 26px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-bottom: 1px solid var(--r-line); font-size: 12px; white-space: nowrap; }
+  .sc .th .td { color: var(--r-select); font-size: 9px; }
+  .sc .th b { color: var(--r-bright); }
+  .sc .th .tf { color: var(--r-bright); font-weight: 600; }
+  .sc .th .tl, .sc .th .tp { color: var(--r-muted); }
+  .sc .th .tp { margin-left: auto; }
+  .sc .tb { flex: 1; display: flex; min-height: 0; }
+  .sc .tcode { width: 60%; flex: none; overflow: hidden; border-right: 1px solid var(--r-line); background: var(--r-bg); }
+  .sc .tcode .r-code pre { padding: 6px 0; font: 11px/14px var(--r-mono); }
+  .sc .ttext { flex: 1; min-width: 0; display: flex; gap: 12px; padding: 8px 12px; }
+  .sc .tcopy { flex: 1; min-width: 0; overflow: hidden; }
+  .sc .tcopy h4 { margin: 0 0 6px; font-size: 13px; font-weight: 600; line-height: 1.35; color: var(--r-bright); border-left: 2px solid var(--r-select); padding-left: 8px; margin-left: -10px; }
+  .sc .tcopy p { margin: 0; font-size: 12.5px; line-height: 1.55; }
+  .sc .tcopy code { font: 11px var(--r-mono); padding: 0 3px; border-radius: 3px; background: rgb(255 255 255 / 0.08); }
+  .sc .tbox { flex: none; width: 168px; display: flex; padding: 6px; border: 1px solid var(--r-card-line); border-radius: 4px; box-sizing: border-box; }
+  .sc .tslot { flex: 1; min-width: 0; display: flex; align-items: center; }
+  .sc .tslot svg { display: block; width: 100% !important; height: auto !important; max-width: 100% !important; max-height: 100%; }
+  .sc .tslot .label { font: inherit; }
+
+  /* a phone: a window 400 wide, its own camera, and only what reads at that size */
+  @media (max-width: 767px) {
+    /* the fit script sets --s from the desktop width (1100): on a phone the window scales itself, frame width ÷ 400 */
+    .sc .r-win { width: 400px !important; transform: scale(tan(atan2(100cqw, 400px))) !important; }
+    .sc .r-activity { display: none; }
+    .sc .sc-world { transform: translate(calc(var(--px) * 1px), calc(var(--py) * 1px)) scale(var(--ps)); }
+    .sc .sc-sb { display: none; }
+    .sc.sc-back .sc-sb { display: block; width: 150px; }
+    .sc.sc-back .sc-sb .r-side { width: 150px; }
+    .sc.sc-back .sc-code.right { left: 150px; }
+    .sc.sc-docs .sc-world, .sc.sc-tours .sc-world { display: none; }
+    .sc .sc-docs { width: auto; left: 0; border-left: 0; }
+    .sc .sc-stage { left: 0; top: 0; height: auto; border-top: 0; }
+    .sc .tb { flex-direction: column; }
+    .sc .tcode { width: auto; height: 124px; border-right: 0; border-bottom: 1px solid var(--r-line); }
+    .sc .ttext { flex-direction: column; gap: 8px; overflow: hidden; }
+    .sc .tbox { width: auto; }
+    .sc .th .tl { display: none; }
+  }
+</style>

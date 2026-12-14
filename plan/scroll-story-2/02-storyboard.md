@@ -121,19 +121,19 @@ one click away.*
 | G2 | 0.120 | mid-fold (as F3) |
 | G3 | 0.230 | 3 × 8 grid, side bar tree |
 | G4 | 0.270 | C3 mid: other rows gone, `runLoop` row rising; runLoop card moving left, still closed |
-| G5 | 0.315 | C3 end: runLoop open at the left; side bar `runLoop` alone at top |
-| G6 | 0.360 | C4 mid: two cards landed, one row in flight between side bar and canvas (half row, half card) |
-| G7 | 0.425 | C4 end: the call tree, side bar out (= scroll story 1's F8) |
-| G8 | 0.465 | C5 mid: ring travelling on the edge runLoop → executeToolCalls |
-| G9 | 0.500 | C5 end: executeToolCalls open, 16 lines readable |
-| G10 | 0.540 | C6: docs panel in, title + lead + diagram at clock ≈ 4 |
-| G11 | 0.580 | C6: diagram at clock ≈ 12, status line changed |
+| G5 | 0.311 | C3 end: runLoop open in the left third, **zoomed in (code ≥ 10.5 px)**; side bar `runLoop` alone at top |
+| G6 | 0.3647 | C4 mid: two cards landed, one row in flight between side bar and canvas (half row, half card) |
+| G7 | 0.42 | C4 end: the call tree, side bar out (= scroll story 1's F8) |
+| G8 | 0.4526 | C5 mid: ring travelling on the edge runLoop → executeToolCalls |
+| G9 | 0.495 | C5 end: executeToolCalls open, 16 lines readable |
+| G10 | 0.548 | C6: docs panel in, title + lead + diagram at clock ≈ 4 |
+| G11 | 0.573 | C6: diagram at clock ≈ 12, status line changed |
 | G12 | 0.615 | C6 end: diagram complete, `Detail`, first details open |
 | G13 | 0.660 | C7: stage up with the cover, route in the side bar, two new cards in flight |
 | G14 | 0.700 | C8 stop 1: zoomed in on runAgentLoop, stage text |
-| G15 | 0.745 | C8 stop 2: diagram `Route the response` open large |
-| G16 | 0.800 | C8 stop 4: executeToolCalls (recognised from C5), small diagram |
-| G17 | 0.850 | C8 stop 5: diagram `Process each call` open large |
+| G15 | 0.755 | C8 stop 2: diagram `Route the response` open large |
+| G16 | 0.815 | C8 stop 4: executeToolCalls (recognised from C5), small diagram |
+| G17 | 0.870 | C8 stop 5: diagram `Process each call` open large |
 | G18 | 0.905 | C8 stop 6, last step |
 | G19 | 0.950 | C9: cards mid-flight into the side bar, half the tree lit |
 | G20 | 1.000 | editor at line 1 + full tree in the side bar |

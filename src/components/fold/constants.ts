@@ -6,7 +6,6 @@ export const WIN_W = 1100;
 export const WIN_H = 700;
 /** The animation runs above this width (px); phones get the static scenes (E3). */
 export const PHONE_MAX = 767;
-export const SECTION_VH = 600; // the section is this tall, in viewport heights
 /** p at which each anchor of the story lands: a settled frame (F1, F5, F6, and F8 inside the final hold; at 1.0 the stage is about to un-pin). */
 export const ANCHORS: Record<string, number> = { file: 0.05, structure: 0.56, focus: 0.7, calls: 0.985 };
 

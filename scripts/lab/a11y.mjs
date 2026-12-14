@@ -21,8 +21,8 @@ for (const [name, opts] of Object.entries(modes)) {
   console.log('headings (accessible, in DOM order):');
   const hs = await pg.getByRole('heading').all();
   for (const h of hs) console.log(`  ${await h.evaluate((e) => e.tagName.toLowerCase()).catch(() => '?')}  ${(await h.innerText()).replace(/\s+/g, ' ')}`.replace('undefined', ''));
-  const area = pg.locator(on ? '#fold' : '.fold-static');
-  console.log(`aria snapshot of ${on ? '#fold' : '.fold-static'}:`);
+  const area = pg.locator(on ? '#circle' : '.circle-static');
+  console.log(`aria snapshot of ${on ? '#circle' : '.circle-static'}:`);
   console.log((await area.ariaSnapshot()).split('\n').map((l) => '  ' + l).join('\n'));
   console.log('skip link exposed:', await pg.getByRole('link', { name: 'Skip the animation' }).count());
   await ctx.close();

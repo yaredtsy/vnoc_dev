@@ -2,11 +2,11 @@
 import Base from '../layouts/Base.astro';
 import InstallCommand from '../components/InstallCommand.astro';
 import StoryStep from '../components/StoryStep.astro';
-import Fold from '../components/fold/Fold.astro';
+import Circle from '../components/circle/Circle.astro';
 import FoldGate from '../components/fold/FoldGate.astro';
 import HeroReplica from '../components/replica/Hero.astro';
 import { VERSION, GITHUB, MARKETPLACE, OPEN_VSX, DISCORD, INSTALL_SCRIPT, RELEASES } from '../site';
-import { tour, PI } from '../demo/pi';
+import { PI } from '../demo/pi';
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -64,19 +64,9 @@ const languages = [
     </p>
   </div>
 
-  <Fold />
+  <Circle />
 
   <div class="wrap story">
-    <StoryStep id="docs" action="Add Doc…" heading="Notes that stay with the code.">
-      <p>Attach a Markdown or HTML page to a function, class, file or folder. V-NOC writes a short ID into the code (the lit line), so the note follows a rename or a move.</p>
-      <p>The note is a plain file in <code>.vnoc/</code>, committed with your code.</p>
-    </StoryStep>
-
-    <StoryStep id="tours" action="Tour" heading="Ask your agent to walk you through it.">
-      <p>pi wrote this tour about its own loop: {tour.stops.length} stops, {tour.steps.length} steps, the lines it talks about lit beside the explanation. Prev and Next, at your pace.</p>
-      <p>A tour is checked against the code, and can be pinned to a commit and shared with git.</p>
-    </StoryStep>
-
     <StoryStep id="agents" action="vnoc show" heading="Your agent reads the notes first.">
       <p>The <code>vnoc</code> command prints a node, its notes and its code. A skill tells Claude Code, Codex, Cursor, pi and others when to run it, so they read what you wrote before they change a function.</p>
       <p>This is the real output, on pi.</p>
