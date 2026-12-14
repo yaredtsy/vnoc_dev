@@ -1,0 +1,21 @@
+---
+import { VERSION } from '../site';
+---
+<footer class="foot">
+  <div class="wrap">
+    <div class="cols">
+      <div><h2>Product</h2><ul><li><a href="/install">Install</a></li><li><a href="https://github.com/yaredtsy/vnoc/releases" rel="noopener">Releases ↗</a></li></ul></div>
+      <div><h2>Learn</h2><ul><li><a href="https://github.com/yaredtsy/vnoc#readme" rel="noopener">Docs ↗</a></li></ul></div>
+      <div><h2>Community</h2><ul><li><a href="https://github.com/yaredtsy/vnoc" rel="noopener">GitHub ↗</a></li><li><a href="https://github.com/yaredtsy/vnoc/issues" rel="noopener">Issues ↗</a></li></ul></div>
+      <div><h2>Project</h2><ul><li>Licence Apache-2.0</li></ul></div>
+    </div>
+    <p class="last">V-NOC {VERSION}. This site sets no cookies and runs no analytics.</p>
+  </div>
+</footer>
+<style>
+  .foot { border-top: 1px solid var(--border); padding-block: 48px; margin-top: 64px; }
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 32px; }
+  h2 { font-size: 0.875rem; font-weight: 600; color: var(--text); margin-bottom: 12px; }
+  li { padding-block: 2px; font-size: 0.9375rem; }
+  .last { margin-top: 48px; }
+</style>

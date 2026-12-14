@@ -1,0 +1,37 @@
+---
+// One scene of the story: the product's own word for the action, a heading, a few sentences, and the replica in that state.
+import ReplicaScene from './replica/Scene.astro';
+import type { SceneId } from './replica/Scene.astro';
+
+interface Props { id: SceneId; action: string; heading: string; flip?: boolean; decorative?: boolean }
+// `decorative`: the window repeats what the text says (the replica is a picture of the product), so screen readers skip it.
+const { id, action, heading, decorative = false } = Astro.props;
+---
+<section class="step" id={id} aria-labelledby={`${id}-h`}>
+  <div class="text">
+    <a class="action" href={`#${id}`} title="Link to this part">{action}</a>
+    <h3 id={`${id}-h`}>{heading}</h3>
+    <div class="copy"><slot /></div>
+  </div>
+  <div class="view" aria-hidden={decorative ? 'true' : undefined} inert={decorative}>
+    <ReplicaScene scene={id} />
+  </div>
+</section>
+<style>
+  .step { display: grid; gap: 28px; scroll-margin-top: 80px; }
+  .text { display: grid; gap: 14px; align-content: start; max-width: 34rem; }
+  .action {
+    justify-self: start; display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px;
+    border: 1px solid var(--border); border-radius: 4px; background: var(--surface);
+    font-size: 0.8125rem; font-weight: 500; color: var(--text-muted); text-decoration: none;
+  }
+  .action:hover { color: var(--text); border-color: var(--text-faint); }
+  h3 { font-size: clamp(1.5rem, 2.6vw, 1.875rem); line-height: 1.2; font-weight: 600; letter-spacing: -0.01em; }
+  .copy { font-size: 1.0625rem; line-height: 1.65; color: var(--text-muted); }
+  .copy :global(code) { font-size: 0.9em; color: var(--text); }
+  .copy :global(p + p) { margin-top: 0.75rem; }
+  @media (min-width: 1024px) {
+    .step { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 56px; align-items: center; }
+    .text { position: sticky; top: 120px; align-self: start; padding-top: 24px; }
+  }
+</style>

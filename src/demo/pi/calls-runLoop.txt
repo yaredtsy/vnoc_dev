@@ -1,0 +1,21 @@
+function  packages/agent/src/agent-loop.ts::runLoop   lines 173-331   ID 1J9YWXGYT1N1V0JJ00D0NKDJ4N
+  declareToolChanges  packages/agent/src/agent-loop.ts::declareToolChanges
+    withToolChanges  packages/agent/src/agent-loop.ts::withToolChanges  ×3
+      … (deeper: vnoc calls packages/agent/src/agent-loop.ts::withToolChanges --depth 2)
+  streamAssistantResponse  packages/agent/src/agent-loop.ts::streamAssistantResponse
+    result  packages/agent/src/agent-loop.ts::streamAssistantResponse.<locals>.result  ×2
+      … (deeper: vnoc calls packages/agent/src/agent-loop.ts::streamAssistantResponse.<locals>.result --depth 2)
+  failToolCallsFromTruncatedMessage  packages/agent/src/agent-loop.ts::failToolCallsFromTruncatedMessage
+    createErrorToolResult  packages/agent/src/agent-loop.ts::createErrorToolResult
+      … (deeper: vnoc calls packages/agent/src/agent-loop.ts::createErrorToolResult --depth 2)
+    emitToolExecutionEnd  packages/agent/src/agent-loop.ts::emitToolExecutionEnd
+      … (deeper: vnoc calls packages/agent/src/agent-loop.ts::emitToolExecutionEnd --depth 2)
+    createToolResultMessage  packages/agent/src/agent-loop.ts::createToolResultMessage
+      … (deeper: vnoc calls packages/agent/src/agent-loop.ts::createToolResultMessage --depth 2)
+    emitToolResultMessage  packages/agent/src/agent-loop.ts::emitToolResultMessage
+      … (deeper: vnoc calls packages/agent/src/agent-loop.ts::emitToolResultMessage --depth 2)
+  executeToolCalls  packages/agent/src/agent-loop.ts::executeToolCalls
+    executeToolCallsSequential  packages/agent/src/agent-loop.ts::executeToolCallsSequential
+      … (deeper: vnoc calls packages/agent/src/agent-loop.ts::executeToolCallsSequential --depth 2)
+    executeToolCallsParallel  packages/agent/src/agent-loop.ts::executeToolCallsParallel
+      … (deeper: vnoc calls packages/agent/src/agent-loop.ts::executeToolCallsParallel --depth 2)

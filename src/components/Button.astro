@@ -1,0 +1,15 @@
+---
+interface Props { href: string; variant?: 'primary' | 'secondary'; external?: boolean }
+const { href, variant = 'secondary', external = false } = Astro.props;
+---
+<a class={`btn ${variant}`} href={href} {...(external ? { target: '_blank', rel: 'noopener' } : {})}><slot /></a>
+<style>
+  .btn {
+    display: inline-flex; align-items: center; height: 40px; padding-inline: 16px;
+    border-radius: 8px; font-weight: 600; text-decoration: none; border: 1px solid var(--border);
+    transition: background 150ms var(--ease), border-color 150ms var(--ease);
+  }
+  .secondary:hover { background: var(--surface-2); }
+  .primary { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+  .primary:hover { filter: brightness(1.08); }
+</style>

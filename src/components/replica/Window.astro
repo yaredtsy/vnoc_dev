@@ -1,0 +1,47 @@
+---
+// A V-NOC window, drawn at a fixed size (w × h) and scaled to its container by the script in Base.astro, so it reads like a
+// screenshot at any width while staying real text. Always the editor's dark theme: it is the product, not the page.
+import '../../styles/replica.css';
+
+interface Props {
+  w: number;
+  h: number;
+  crumbs?: string[];
+  title?: string;
+  active?: 'structure' | 'search' | 'tours';
+  label?: string;
+  class?: string;
+  'aria-hidden'?: 'true' | 'false';
+  inert?: boolean;
+}
+const { w, h, crumbs = [], title, active = 'structure', label, class: cls, 'aria-hidden': ariaHidden, inert } = Astro.props;
+---
+<figure class:list={['r-fit', cls]} aria-hidden={ariaHidden} inert={inert}>
+  <div class="r-frame" data-fit data-w={w} style={`aspect-ratio:${w}/${h};--w:${w}px`}>
+    <div class="r-win" style={`width:${w}px;height:${h}px`}>
+      <div class="r-titlebar">
+        <span class="r-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="r-crumbs">
+          {crumbs.length > 0
+            ? crumbs.map((c, i) => <span class:list={{ last: i === crumbs.length - 1 }}>{c}</span>)
+            : <span class="last">{title}</span>}
+        </span>
+      </div>
+      <div class="r-body">
+        <nav class="r-activity" aria-hidden="true">
+          <span class:list={['r-act', 'glyph', { on: active === 'structure' }]}>
+            <svg viewBox="0 0 24 24"><path d="M6.5 12 17 6M6.5 12 17 18" /><circle cx="6" cy="12" r="3" /><circle cx="17.5" cy="5.5" r="3" /><circle cx="17.5" cy="18.5" r="3" /></svg>
+          </span>
+          <span class:list={['r-act', { on: active === 'search' }]}>
+            <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6" /><path d="m15 15 5 5" /></svg>
+          </span>
+          <span class:list={['r-act', { on: active === 'tours' }]}>
+            <svg viewBox="0 0 24 24"><path d="M5 20V4m0 1h11l-2.5 4L16 13H5" /></svg>
+          </span>
+        </nav>
+        <slot />
+      </div>
+    </div>
+  </div>
+  {label && <figcaption class="r-caption">{label}</figcaption>}
+</figure>

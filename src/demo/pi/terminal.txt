@@ -1,0 +1,36 @@
+$ vnoc find runLoop kind:fn
+nodes (3)
+  function  packages/agent/src/agent-loop.ts::runLoop   lines 173-331   ID 1J9YWXGYT1N1V0JJ00D0NKDJ4N   · 1 doc
+  function  packages/agent/src/agent-loop.ts::runAgentLoop   lines 111-135
+  function  packages/agent/src/agent-loop.ts::runAgentLoopContinue   lines 137-160
+docs (1)
+  Why a cut-off reply fails its tool calls  on packages/agent/src/agent-loop.ts::runLoop
+    …that reply may have truncated arguments. `**runLoop**` does not run them: it hands them to…
+    .vnoc/nodes/4N/1J9YWXGYT1N1V0JJ00D0NKDJ4N/why-a-cut-off-reply-fails-its-tool-calls.md
+
+$ vnoc show packages/agent/src/agent-loop.ts::runLoop
+function  packages/agent/src/agent-loop.ts::runLoop   lines 173-331   ID 1J9YWXGYT1N1V0JJ00D0NKDJ4N
+docs (1)
+  Why a cut-off reply fails its tool calls
+    .vnoc/nodes/4N/1J9YWXGYT1N1V0JJ00D0NKDJ4N/why-a-cut-off-reply-fails-its-tool-calls.md
+  → vnoc doc read packages/agent/src/agent-loop.ts::runLoop
+code
+  173  async function runLoop(
+  174  	initialContext: AgentContext,
+  175  	newMessages: AgentMessage[],
+  176  	initialConfig: AgentLoopConfig,
+  177  	signal: AbortSignal | undefined,
+  178  	emit: AgentEventSink,
+  179  	streamFunction: StreamFn,
+  180  ): Promise<void> {
+  …
+
+$ vnoc doc read packages/agent/src/agent-loop.ts::runLoop
+function  packages/agent/src/agent-loop.ts::runLoop   lines 173-331   ID 1J9YWXGYT1N1V0JJ00D0NKDJ4N
+── Why a cut-off reply fails its tool calls
+   .vnoc/nodes/4N/1J9YWXGYT1N1V0JJ00D0NKDJ4N/why-a-cut-off-reply-fails-its-tool-calls.md
+When the model stops because it hit the token limit (`stopReason === "length"`), every tool call in that reply may have truncated arguments. `runLoop` does not run them: it hands them to `failToolCallsFromTruncatedMessage`, which answers each one with an error result.
+
+The model sees those errors on the next turn and can ask again with complete arguments.
+
+**Before changing this:** a call run with half its arguments can write the wrong thing. Keep failing them unless the arguments can be validated first.

@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import InstallCommand from '../components/InstallCommand.astro';
+import { INSTALL_SCRIPT, GITHUB } from '../site';
+---
+<Base title="Install V-NOC" description="Every way to install V-NOC: VS Code, Cursor, Windsurf, VSCodium, the command line, or by hand.">
+  <div class="wrap section">
+    <div class="prose">
+      <h1 class="display">Install it.</h1>
+      <p class="muted">V-NOC is a pre-release. Check the <a href={`${GITHUB}#readme`}>README</a> for the exact steps of the latest build.</p>
+      <h2 id="vscode">VS Code</h2>
+      <p>Open the Marketplace page and choose <strong>Install Pre-Release Version</strong>.</p>
+      <h2 id="cursor">Cursor, Windsurf, VSCodium</h2>
+      <p>Install from Open VSX.</p>
+      <h2 id="cli">Without an editor</h2>
+      <InstallCommand command={INSTALL_SCRIPT} />
+      <h2 id="manual">By hand</h2>
+      <p>Download the <code>.vsix</code> and the CLI archive from the <a href={`${GITHUB}/releases`}>releases page</a>.</p>
+    </div>
+  </div>
+</Base>

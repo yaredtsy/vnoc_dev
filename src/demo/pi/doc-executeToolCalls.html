@@ -1,0 +1,283 @@
+---
+node: 6B8YSG6K64ESZTZ6E6CHNTA0K5
+hint: packages/agent/src/agent-loop.ts::executeToolCalls
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sequential or parallel</title>
+<style>
+/* Fallbacks for a plain browser. :where() has no weight, so what V-NOC sets always wins. */
+:where(:root) {
+  --vnoc-bg: #ffffff; --vnoc-fg: #171717; --vnoc-muted: #666666; --vnoc-border: #e5e5e5; --vnoc-accent: #0070f3; --vnoc-warn: #bc4c00;
+  --vnoc-font: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --vnoc-mono: "Geist Mono", ui-monospace, Menlo, Consolas, monospace;
+  --vnoc-pixel: "Geist Pixel", "Geist Mono", ui-monospace, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :where(:root) { --vnoc-bg: #0a0a0a; --vnoc-fg: #ededed; --vnoc-muted: #a1a1a1; --vnoc-border: #2e2e2e; --vnoc-accent: #52a8ff; --vnoc-warn: #ffa657; color-scheme: dark; }
+}
+:where(:root[data-vnoc-theme="light"]) { --vnoc-bg: #ffffff; --vnoc-fg: #171717; --vnoc-muted: #666666; --vnoc-border: #e5e5e5; --vnoc-accent: #0070f3; --vnoc-warn: #bc4c00; color-scheme: light; }
+:where(:root[data-vnoc-theme="dark"]) { --vnoc-bg: #0a0a0a; --vnoc-fg: #ededed; --vnoc-muted: #a1a1a1; --vnoc-border: #2e2e2e; --vnoc-accent: #52a8ff; --vnoc-warn: #ffa657; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { margin: 0; padding: 2.5rem 1.25rem 4rem; background: var(--vnoc-bg); color: var(--vnoc-fg); font: 15px/1.65 var(--vnoc-font); overflow-wrap: break-word; }
+main { max-width: 70ch; min-width: 0; margin: 0 auto; }
+@media (max-width: 480px) { body { padding: 1.5rem 1rem 3rem; } h1 { font-size: 1.6rem; } }
+h1 { font: 400 2.1rem/1.15 var(--vnoc-pixel); margin: 0 0 .8rem; }
+h2 { font: 400 .95rem/1.3 var(--vnoc-pixel); text-transform: uppercase; letter-spacing: .05em; margin: 2.8rem 0 .7rem; padding-top: 1.1rem; border-top: 1px solid var(--vnoc-border); }
+h3 { font-size: .95rem; margin: 1.3rem 0 .3rem; }
+p, ul, ol { margin: .7rem 0; }
+a { color: var(--vnoc-accent); }
+code { font: .87em var(--vnoc-mono); padding: .08em .3em; border: 1px solid var(--vnoc-border); border-radius: 3px; background: color-mix(in srgb, var(--vnoc-fg) 4%, var(--vnoc-bg)); }
+.lead { font-size: 1.1rem; line-height: 1.55; color: var(--vnoc-muted); }
+.muted { color: var(--vnoc-muted); font-size: .85rem; }
+.label { font: 500 .7rem/1.2 var(--vnoc-mono); letter-spacing: .07em; text-transform: uppercase; color: var(--vnoc-muted); }
+
+/* pre > code */
+pre { margin: 1rem 0; padding: .8rem 1rem; overflow: auto; border: 1px solid var(--vnoc-border); border-radius: 3px; background: color-mix(in srgb, var(--vnoc-fg) 4%, var(--vnoc-bg)); font: .82rem/1.55 var(--vnoc-mono); }
+pre code { padding: 0; border: 0; background: none; font: inherit; }
+
+/* .compare: two columns that stack when narrow */
+.compare { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .8rem; margin: 1rem 0; }
+.compare > div { min-width: 0; padding: .8rem 1rem; border: 1px solid var(--vnoc-border); border-radius: 3px; }
+.compare > div > :last-child { margin-bottom: 0; }
+
+/* details */
+details { margin: .8rem 0; padding: 0 1rem; border: 1px solid var(--vnoc-border); border-radius: 3px; }
+summary { padding: .6rem 0; font-weight: 600; cursor: pointer; }
+details[open] > summary { margin-bottom: .6rem; border-bottom: 1px solid var(--vnoc-border); }
+
+/* figure.diagram, with an inline SVG: viewBox 340 wide, text 16 units in the mono font, boxes in a column, every label beside its arrow */
+figure.diagram { margin: 1.2rem 0; text-align: center; }
+figure.diagram svg { display: block; width: 100%; max-width: 380px; height: auto; margin: 0 auto; color: var(--vnoc-fg); }
+figure.diagram figcaption { margin-top: .5rem; color: var(--vnoc-muted); font-size: .85rem; }
+.diagram .box { fill: var(--vnoc-bg); stroke: currentColor; stroke-width: 1; }
+.diagram .on { fill: color-mix(in srgb, var(--vnoc-accent) 10%, var(--vnoc-bg)); stroke: var(--vnoc-accent); stroke-width: 1.5; }
+.diagram .arrow { stroke: currentColor; stroke-width: 1; fill: none; }
+.diagram text { fill: currentColor; font: 16px var(--vnoc-mono); text-anchor: middle; dominant-baseline: middle; }
+.diagram text.tag { fill: var(--vnoc-muted); text-anchor: start; }
+
+/* .stepper, used by the script at the end */
+.stepper { margin: 1rem 0; padding: .8rem 1rem; border: 1px solid var(--vnoc-border); border-radius: 3px; }
+.stepper ol { margin: 0 0 .8rem; padding-left: 1.3rem; }
+.stepper.live ol { padding-left: 0; list-style: none; }
+.stepper.live li { position: relative; min-height: 1.6rem; padding-left: 2.6rem; }
+.stepper-bar { display: flex; gap: .5rem; align-items: center; }
+.stepper-bar[hidden] { display: none; }
+.stepper button { font: 500 .72rem/1 var(--vnoc-mono); letter-spacing: .07em; text-transform: uppercase; padding: .45rem .8rem; color: var(--vnoc-fg); background: none; border: 1px solid var(--vnoc-border); border-radius: 3px; cursor: pointer; }
+.stepper button:hover:not(:disabled) { border-color: var(--vnoc-fg); }
+.stepper button:disabled { opacity: .4; cursor: default; }
+
+
+/* the player: the bars grow as the code runs them */
+.stepper { margin-top: 1.4rem; }
+.stepper .status { min-height: 4.4rem; margin: 0 0 .8rem; font-size: .9rem; }
+.stepper-bar { flex-wrap: wrap; }
+.diagram .bar { stroke: currentColor; stroke-width: 1; }
+.diagram .bar.p { fill: color-mix(in srgb, var(--vnoc-fg) 14%, var(--vnoc-bg)); }
+.diagram .bar.r { fill: color-mix(in srgb, var(--vnoc-accent) 22%, var(--vnoc-bg)); stroke: var(--vnoc-accent); }
+.diagram .bar.f { fill: var(--vnoc-bg); }
+.diagram .chip { fill: var(--vnoc-bg); stroke: currentColor; stroke-width: 1; }
+
+</style>
+</head>
+<body>
+<main>
+
+<h1>Sequential or parallel</h1>
+<p class="lead"><code>executeToolCalls</code> runs the tool calls of one model reply. If the config says <code>sequential</code>, or any tool called in that reply is marked sequential, all of them run one at a time. Otherwise they are prepared one by one and then run all at once. Either way the results come back in the order of the calls.</p>
+
+<div class="stepper" id="player">
+  <p class="status" data-status>Press Play to watch the order, or step with Back and Next.</p>
+  <div class="stepper-bar" hidden>
+    <button type="button" data-play>Play</button>
+    <button type="button" data-back>Back</button>
+    <button type="button" data-next>Next</button>
+    <span class="muted" data-count></span>
+  </div>
+</div>
+
+<figure class="diagram">
+  <svg viewBox="0 0 340 452" role="img" aria-label="Two timelines of three tool calls. Sequential: each call is prepared, run and finalized before the next, and its result follows. Parallel: the three prepares one after the other, then the three runs together, then the results in the order of the calls.">
+    <defs><marker id="head" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--vnoc-fg)"/></marker></defs>
+    <text class="tag" x="4" y="14">sequential</text>
+    <text x="10" y="40">1</text>
+    <rect class="bar p" data-lane="seq" data-call="1" data-kind="p" data-a="0" data-b="1" x="24" y="28" width="18" height="24" rx="2"/><text class="bl" data-for="seq1p" x="33" y="40">P</text>
+    <rect class="bar r" data-lane="seq" data-call="1" data-kind="r" data-a="1" data-b="4" x="42" y="28" width="54" height="24" rx="2"/><text class="bl" data-for="seq1r" x="69" y="40">R</text>
+    <rect class="bar f" data-lane="seq" data-call="1" data-kind="f" data-a="4" data-b="5" x="96" y="28" width="18" height="24" rx="2"/><text class="bl" data-for="seq1f" x="105" y="40">F</text>
+    <text x="10" y="72">2</text>
+    <rect class="bar p" data-lane="seq" data-call="2" data-kind="p" data-a="5" data-b="6" x="114" y="60" width="18" height="24" rx="2"/><text class="bl" data-for="seq2p" x="123" y="72">P</text>
+    <rect class="bar r" data-lane="seq" data-call="2" data-kind="r" data-a="6" data-b="8" x="132" y="60" width="36" height="24" rx="2"/><text class="bl" data-for="seq2r" x="150" y="72">R</text>
+    <rect class="bar f" data-lane="seq" data-call="2" data-kind="f" data-a="8" data-b="9" x="168" y="60" width="18" height="24" rx="2"/><text class="bl" data-for="seq2f" x="177" y="72">F</text>
+    <text x="10" y="104">3</text>
+    <rect class="bar p" data-lane="seq" data-call="3" data-kind="p" data-a="9" data-b="10" x="186" y="92" width="18" height="24" rx="2"/><text class="bl" data-for="seq3p" x="195" y="104">P</text>
+    <rect class="bar r" data-lane="seq" data-call="3" data-kind="r" data-a="10" data-b="14" x="204" y="92" width="72" height="24" rx="2"/><text class="bl" data-for="seq3r" x="240" y="104">R</text>
+    <rect class="bar f" data-lane="seq" data-call="3" data-kind="f" data-a="14" data-b="15" x="276" y="92" width="18" height="24" rx="2"/><text class="bl" data-for="seq3f" x="285" y="104">F</text>
+    <rect class="chip" data-lane="seq" data-call="1" data-a="5" x="114" y="124" width="18" height="24" rx="2"/><text class="cl" data-for="seq1c" x="123" y="136">1</text>
+    <rect class="chip" data-lane="seq" data-call="2" data-a="9" x="186" y="124" width="18" height="24" rx="2"/><text class="cl" data-for="seq2c" x="195" y="136">2</text>
+    <rect class="chip" data-lane="seq" data-call="3" data-a="15" x="294" y="124" width="18" height="24" rx="2"/><text class="cl" data-for="seq3c" x="303" y="136">3</text>
+    <text class="tag" x="4" y="182">parallel</text>
+    <text x="10" y="208">1</text>
+    <rect class="bar p" data-lane="par" data-call="1" data-kind="p" data-a="0" data-b="1" x="24" y="196" width="18" height="24" rx="2"/><text class="bl" data-for="par1p" x="33" y="208">P</text>
+    <rect class="bar r" data-lane="par" data-call="1" data-kind="r" data-a="3" data-b="6" x="78" y="196" width="54" height="24" rx="2"/><text class="bl" data-for="par1r" x="105" y="208">R</text>
+    <rect class="bar f" data-lane="par" data-call="1" data-kind="f" data-a="6" data-b="7" x="132" y="196" width="18" height="24" rx="2"/><text class="bl" data-for="par1f" x="141" y="208">F</text>
+    <text x="10" y="240">2</text>
+    <rect class="bar p" data-lane="par" data-call="2" data-kind="p" data-a="1" data-b="2" x="42" y="228" width="18" height="24" rx="2"/><text class="bl" data-for="par2p" x="51" y="240">P</text>
+    <rect class="bar r" data-lane="par" data-call="2" data-kind="r" data-a="3" data-b="5" x="78" y="228" width="36" height="24" rx="2"/><text class="bl" data-for="par2r" x="96" y="240">R</text>
+    <rect class="bar f" data-lane="par" data-call="2" data-kind="f" data-a="5" data-b="6" x="114" y="228" width="18" height="24" rx="2"/><text class="bl" data-for="par2f" x="123" y="240">F</text>
+    <text x="10" y="272">3</text>
+    <rect class="bar p" data-lane="par" data-call="3" data-kind="p" data-a="2" data-b="3" x="60" y="260" width="18" height="24" rx="2"/><text class="bl" data-for="par3p" x="69" y="272">P</text>
+    <rect class="bar r" data-lane="par" data-call="3" data-kind="r" data-a="3" data-b="7" x="78" y="260" width="72" height="24" rx="2"/><text class="bl" data-for="par3r" x="114" y="272">R</text>
+    <rect class="bar f" data-lane="par" data-call="3" data-kind="f" data-a="7" data-b="8" x="150" y="260" width="18" height="24" rx="2"/><text class="bl" data-for="par3f" x="159" y="272">F</text>
+    <rect class="chip" data-lane="par" data-call="1" data-a="8" x="168" y="292" width="18" height="24" rx="2"/><text class="cl" data-for="par1c" x="177" y="304">1</text>
+    <rect class="chip" data-lane="par" data-call="2" data-a="9" x="186" y="292" width="18" height="24" rx="2"/><text class="cl" data-for="par2c" x="195" y="304">2</text>
+    <rect class="chip" data-lane="par" data-call="3" data-a="10" x="204" y="292" width="18" height="24" rx="2"/><text class="cl" data-for="par3c" x="213" y="304">3</text>
+    <line class="arrow" x1="24" y1="338" x2="326" y2="338" marker-end="url(#head)"/>
+    <text class="tag" x="24" y="358">time</text>
+    <rect class="bar p" x="4" y="372" width="18" height="18" rx="2"/><text x="13" y="381">P</text><text class="tag" x="30" y="381">prepareToolCall</text>
+    <rect class="bar r" x="4" y="396" width="18" height="18" rx="2"/><text x="13" y="405">R</text><text class="tag" x="30" y="405">executePreparedToolCall</text>
+    <rect class="bar f" x="4" y="420" width="18" height="18" rx="2"/><text x="13" y="429">F</text><text class="tag" x="30" y="429">finalizeExecutedToolCall</text>
+  </svg>
+  <figcaption>Three calls in one reply. The lengths of the bars are made up, since a tool takes as long as it takes. Only the order of the steps is the code's. Chips <code>1 2 3</code> are the result messages.</figcaption>
+</figure>
+
+<h2>Detail</h2>
+
+<details>
+  <summary>The rule, in the code</summary>
+<pre><code>const hasSequentialToolCall = toolCalls.some(
+  (tc) =&gt; currentContext.tools?.find((t) =&gt; t.name === tc.name)?.executionMode === "sequential",
+);
+if (config.toolExecution === "sequential" || hasSequentialToolCall) {
+  return executeToolCallsSequential(currentContext, assistantMessage, toolCalls, config, signal, emit);
+}
+return executeToolCallsParallel(currentContext, assistantMessage, toolCalls, config, signal, emit);</code></pre>
+</details>
+
+<details>
+  <summary>What each lane does</summary>
+  <div class="compare">
+    <div><span class="label">Sequential</span><p>For each call, in order: <code>prepareToolCall</code>, then <code>executePreparedToolCall</code>, then <code>finalizeExecutedToolCall</code>. Its result message is emitted before the next call starts.</p></div>
+    <div><span class="label">Parallel</span><p>All the calls are prepared one by one, in order, hooks included. The calls that are ready then run and are finalized, all started together. The result messages follow, in the order of the calls: <code>Promise.all</code> keeps that order.</p></div>
+  </div>
+</details>
+
+<details>
+  <summary>The same in both lanes</summary>
+  <p>The batch ends the run only if every call's result says <code>terminate</code> (<code>shouldTerminateToolBatch</code>); one call that does not keeps the loop going. A call that cannot be prepared gets its failure as its result at once, and the other calls still run.</p>
+</details>
+
+</main>
+<script>
+(function () {
+  var END = 16;
+  var box = document.getElementById('player');
+  var status = box.querySelector('[data-status]');
+  var bar = box.querySelector('.stepper-bar');
+  var playBtn = box.querySelector('[data-play]');
+  var back = box.querySelector('[data-back]');
+  var next = box.querySelector('[data-next]');
+  var count = box.querySelector('[data-count]');
+  var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var NAMES = { p: 'prepareToolCall', r: 'executePreparedToolCall', f: 'finalizeExecutedToolCall' };
+  var LANES = { seq: 'Sequential', par: 'Parallel' };
+  var run = 0;
+  var raf = 0;
+  var t = END;
+  var fresh = true;
+
+  var bars = Array.prototype.slice.call(document.querySelectorAll('.bar[data-lane]')).map(function (el) {
+    return { el: el, lane: el.dataset.lane, call: +el.dataset.call, kind: el.dataset.kind, a: +el.dataset.a, b: +el.dataset.b, w: +el.getAttribute('width'),
+      label: document.querySelector('[data-for="' + el.dataset.lane + el.dataset.call + el.dataset.kind + '"]') };
+  });
+  var chips = Array.prototype.slice.call(document.querySelectorAll('.chip[data-lane]')).map(function (el) {
+    return { el: el, lane: el.dataset.lane, call: +el.dataset.call, a: +el.dataset.a,
+      label: document.querySelector('[data-for="' + el.dataset.lane + el.dataset.call + 'c"]') };
+  });
+
+  // the picture at clock t: a bar is as long as the time it has run, its letter shows when it is whole, a chip shows when its result is emitted
+  function draw(at) {
+    bars.forEach(function (b) {
+      var f = Math.max(0, Math.min(1, (at - b.a) / (b.b - b.a)));
+      b.el.setAttribute('width', String(b.w * f));
+      b.el.style.visibility = f > 0 ? 'visible' : 'hidden';
+      b.label.style.visibility = f >= 1 ? 'visible' : 'hidden';
+    });
+    chips.forEach(function (c) {
+      var on = at >= c.a;
+      c.el.style.visibility = on ? 'visible' : 'hidden';
+      c.label.style.visibility = on ? 'visible' : 'hidden';
+    });
+  }
+
+  // what each lane is doing in the unit before the clock reads k, in the code's words
+  function words(k) {
+    if (k <= 0) return 'Press Play to watch the order, or step with Back and Next.';
+    if (k >= END) return 'Done. Both lanes returned results 1, 2, 3, in the order of the calls.';
+    return Object.keys(LANES).map(function (lane) {
+      var doing = {};
+      bars.forEach(function (b) { if (b.lane === lane && b.a < k && b.b > k - 1) (doing[b.kind] = doing[b.kind] || []).push(b.call); });
+      var parts = ['p', 'r', 'f'].filter(function (x) { return doing[x]; }).map(function (x) {
+        return NAMES[x] + ' for call' + (doing[x].length > 1 ? 's ' : ' ') + doing[x].join(', ');
+      });
+      chips.forEach(function (c) { if (c.lane === lane && c.a > k - 1 && c.a <= k) parts.push('result message ' + c.call); });
+      return LANES[lane] + ': ' + (parts.length ? parts.join('; ') : 'finished') + '.';
+    }).join(' ');
+  }
+
+  function show(at) {
+    t = at;
+    draw(at);
+    var k = Math.ceil(at - 1e-9);
+    status.textContent = fresh ? words(0) : words(k);
+    count.textContent = Math.min(END, k) + ' / ' + END;
+    back.disabled = k <= 0;
+    next.disabled = k >= END;
+  }
+  function stop() {
+    run += 1;
+    cancelAnimationFrame(raf);
+    playBtn.textContent = 'Play';
+  }
+  function animate(from, to, ms, done) {
+    var token = run;
+    var t0 = performance.now();
+    function frame(now) {
+      if (token !== run) return;
+      var f = Math.min(1, (now - t0) / ms);
+      show(from + (to - from) * f);
+      if (f < 1) raf = requestAnimationFrame(frame); else if (done) done();
+    }
+    raf = requestAnimationFrame(frame);
+  }
+  function step(to) {
+    stop();
+    fresh = false;
+    var k = Math.round(Math.max(0, Math.min(END, to)));
+    if (calm) show(k); else animate(t, k, 400);
+  }
+  function play() {
+    if (playBtn.textContent === 'Stop') { stop(); return; }
+    stop();
+    fresh = false;
+    playBtn.textContent = 'Stop';
+    show(0);
+    animate(0, END, END * 550, function () { playBtn.textContent = 'Play'; });
+  }
+
+  playBtn.addEventListener('click', play);
+  back.addEventListener('click', function () { step(Math.ceil(t - 1e-9) - 1); });
+  next.addEventListener('click', function () { step(Math.floor(t + 1e-9) + 1); });
+  if (calm) playBtn.hidden = true;
+  bar.hidden = false;
+  show(END);
+  // plays once by itself shortly after the page loads (not with reduced motion); Play then replays it from the start
+  if (!calm) setTimeout(play, 600);
+})();
+</script>
+</body>
+</html>

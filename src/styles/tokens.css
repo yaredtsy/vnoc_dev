@@ -1,0 +1,47 @@
+/* The page is quiet so the replica (always the editor's dark theme, styles/replica.css) is the one thing that draws the eye.
+   Light: cool paper, not cream. Dark: graphite, not black. Green is only the brand: the logo, the primary button, focus. */
+:root {
+  --bg: #121417;
+  --surface: #181b1f;
+  --surface-2: #1f2328;
+  --border: #2a2f35;
+  --text: #e8eaed;
+  --text-muted: #a3abb5;
+  --text-faint: #8a929c; /* ≥ 4.5:1 on --bg and --surface */
+  --brand: #2fd27a;
+  --brand-ink: #06210f;
+  --link: #8fd3ad;
+  --kind-function: #b180d7;
+  --kind-class: #ee9d28;
+  --kind-folder: #4e94ce;
+  --kind-file: #8a8f96;
+  --edge-call: rgb(55 148 255 / 0.7);
+  --warning: #cca700;
+
+  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --topbar-h: 57px; /* the sticky top bar: 56 + its border */
+  --story-gap: 120px; /* between two scenes of the story */
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  --bg: #f4f5f6;
+  --surface: #ffffff;
+  --surface-2: #eceef0;
+  --border: #dde0e4;
+  --text: #111418;
+  --text-muted: #4f5761;
+  --text-faint: #69717b; /* ≥ 4.5:1 on --bg */
+  --brand: #0f7f45;
+  --brand-ink: #ffffff;
+  --link: #0f7f45;
+  --kind-function: #8a4fbf;
+  --kind-class: #b8730a;
+  --kind-folder: #2f6fa8;
+  --kind-file: #6f757c;
+  --edge-call: rgb(26 111 214 / 0.8);
+  --warning: #946f00;
+  color-scheme: light;
+}

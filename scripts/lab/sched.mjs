@@ -1,0 +1,10 @@
+import { createRequire } from 'node:module';
+import { resolve } from 'node:path';
+const require = createRequire(resolve('../vnoc/tools/media/package.json'));
+const { chromium } = require('playwright-core');
+const b = await chromium.launch({ channel: 'chrome' });
+const pg = await b.newPage();
+await pg.goto('http://localhost:4321/lab/fold?p=0', { waitUntil: 'networkidle' });
+const s = await pg.evaluate(() => window.__fold.schedule.filter((g) => g.fn && ['runLoop', 'shouldTerminateToolBatch', 'streamAssistantResponse', 'emitToolResultMessage'].includes(g.name)));
+console.log(s);
+await b.close();

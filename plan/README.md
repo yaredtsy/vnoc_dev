@@ -62,3 +62,27 @@ the site
 - Disagree with a decision → change it in the file that owns it and in the table above. Later files refer back by number (`L4`, `C3`, `V2`).
 - Each file ends with **Checks**: things to verify before depending on them.
 - `11-open-questions.md` is the only list of what is waiting on you.
+
+## Changes after the first build (2026-12-13)
+
+The first P1 build had no product on the page (eight empty "recording to be added" boxes) and read as headings on a blank page.
+What changed, and where it overrides the files above:
+
+| # | Change | Overrides |
+|---|---|---|
+| **L11** | **P1 ships static replica views, not placeholders.** Each scene is a still of the replica (`src/components/replica/`), drawn from real data. P3–P5 animate between these same states. | 10 P1.2 |
+| **L12** | **The replica is always the editor's dark theme**, in both page themes. The page is cool paper (light) or graphite (dark); the dark window is the one thing that draws the eye. | 03 §2 (replica followed the page theme) |
+| **L13** | **Scene labels are the product's own action words, styled as a small button** (`Show Calls`, `Focus`), not mono eyebrow labels. Mono only for code. | 03 §4 label style |
+| **L14** | **The demo data is real now**: `scripts/demo-data/capture.sh` ran `vnoc` (0.4.0, TypeScript driver) on a copy of pi; output in `src/demo/pi/`. | 07 §4 (until build.mjs) |
+
+Facts the real run corrected (07 had them from reading the source):
+
+- `runLoop` calls **4** functions (`declareToolChanges`, `streamAssistantResponse`, `failToolCallsFromTruncatedMessage`, `executeToolCalls`), not 5: it does not call itself.
+- After `vnoc doc new` adds the `ID:` line, the file has **953** lines and `runLoop` is at **173–331**. `vnoc tree` counts 24 top-level functions, 2 local ones, and 10 types (shown as classes).
+- The pi tour has **9** steps, not 12. Its line numbers are from before the ID line, so `src/demo/pi.ts` shifts lines ≥ 171 by one.
+- The CLI's call sites are 0-based (LSP positions): add 1 for a line number.
+
+## Scroll story (2026-12-13)
+
+- `scroll-story/`: the file folds into a graph (built, on the home page; every tuned decision in its `02-mechanics.md` §10).
+- `scroll-story-2/`: the full circle: focus → calls → read a callee's code and doc → pi's tour → back to the code (planned).

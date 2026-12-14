@@ -1,16 +1,223 @@
 ---
----
+import Base from '../layouts/Base.astro';
+import InstallCommand from '../components/InstallCommand.astro';
+import StoryStep from '../components/StoryStep.astro';
+import Fold from '../components/fold/Fold.astro';
+import FoldGate from '../components/fold/FoldGate.astro';
+import HeroReplica from '../components/replica/Hero.astro';
+import { VERSION, GITHUB, MARKETPLACE, OPEN_VSX, DISCORD, INSTALL_SCRIPT, RELEASES } from '../site';
+import { tour, PI } from '../demo/pi';
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'V-NOC',
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'macOS, Linux, Windows',
+  softwareVersion: VERSION,
+  license: 'https://www.apache.org/licenses/LICENSE-2.0',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+};
+const languages = [
+  { name: 'Python', ok: true },
+  { name: 'TypeScript', ok: true },
+  { name: 'JavaScript', ok: true },
+  { name: 'Bend', ok: true },
+  { name: 'Rust', ok: false },
+];
+---
+<Base
+  title="V-NOC: read code one function at a time"
+  description="V-NOC shows your project as a graph in VS Code: folders, files, classes and functions, and what each one calls. Notes stay attached through renames."
+>
+  <FoldGate slot="head" />
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+  <section class="hero">
+    <div class="wrap hero-text">
+      <div class="hero-title">
+        <a class="pre" href={`${GITHUB}/releases`}>Pre-release {VERSION}</a>
+        <h1>Read code one function at a time.</h1>
+      </div>
+      <div class="hero-side">
+      <p class="lede">
+        V-NOC splits your project into folders, files, classes and functions, and shows what each one calls.
+        Notes stay attached through renames. Your coding agent reads the same map.
+      </p>
+      <div class="actions">
+        <a class="btn primary" href={MARKETPLACE} rel="noopener">Install for VS Code</a>
+        <a class="btn" href="#file">See it work</a>
+      </div>
+      <p class="fine">Free and open source under Apache-2.0. For Python, TypeScript, JavaScript and Bend, in VS Code, Cursor and Windsurf.</p>
+      </div>
+    </div>
+    <div class="wrap wide">
+      <HeroReplica />
+    </div>
+  </section>
+
+  <div class="wrap story-top" id="story">
+    <h2 class="sr-only">One real file, step by step</h2>
+    <p class="story-intro">
+      Everything below is drawn from one real file: <code>agent-loop.ts</code> from{' '}
+      <a href={PI.repo} rel="noopener">pi</a>, an open source coding agent.
+    </p>
+  </div>
+
+  <Fold />
+
+  <div class="wrap story">
+    <StoryStep id="docs" action="Add Doc…" heading="Notes that stay with the code.">
+      <p>Attach a Markdown or HTML page to a function, class, file or folder. V-NOC writes a short ID into the code (the lit line), so the note follows a rename or a move.</p>
+      <p>The note is a plain file in <code>.vnoc/</code>, committed with your code.</p>
+    </StoryStep>
+
+    <StoryStep id="tours" action="Tour" heading="Ask your agent to walk you through it.">
+      <p>pi wrote this tour about its own loop: {tour.stops.length} stops, {tour.steps.length} steps, the lines it talks about lit beside the explanation. Prev and Next, at your pace.</p>
+      <p>A tour is checked against the code, and can be pinned to a commit and shared with git.</p>
+    </StoryStep>
+
+    <StoryStep id="agents" action="vnoc show" heading="Your agent reads the notes first.">
+      <p>The <code>vnoc</code> command prints a node, its notes and its code. A skill tells Claude Code, Codex, Cursor, pi and others when to run it, so they read what you wrote before they change a function.</p>
+      <p>This is the real output, on pi.</p>
+    </StoryStep>
+
+    <StoryStep id="search" action="Search" heading="Find it by name, note or traceback.">
+      <p>A few letters of a name, a word in a note, a pasted <code>file:line</code>. Filters like <code>kind:fn</code> or <code>no:doc</code>. The canvas dims every card that is not a hit.</p>
+    </StoryStep>
+  </div>
+
+  <section class="wrap block" id="real">
+    <div class="block-head">
+      <h2>The real thing.</h2>
+      <p>The windows above are drawn for the browser from V-NOC's own output on pi {PI.version}. These two are recordings of the extension in VS Code, on httpx.</p>
+    </div>
+    <div class="films">
+      <figure>
+        <video src="/media/calls.mp4#t=2" muted playsinline controls preload="metadata"></video>
+        <figcaption>Open a function, show its calls, follow one to its own file.</figcaption>
+      </figure>
+      <figure>
+        <video src="/media/docs.mp4#t=2" muted playsinline controls preload="metadata"></video>
+        <figcaption>Add a doc, rename the function: the doc stays.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="wrap block" id="install">
+    <div class="block-head">
+      <h2>Install it.</h2>
+      <p>V-NOC is a pre-release: on the Marketplace page, choose <strong>Install Pre-Release Version</strong>. Then click the V-NOC icon, click a function, and press <strong>Show Calls</strong>.</p>
+    </div>
+    <dl class="ways">
+      <div><dt>VS Code</dt><dd><a href={MARKETPLACE} rel="noopener">Visual Studio Marketplace</a></dd></div>
+      <div><dt>Cursor, Windsurf, VSCodium</dt><dd><a href={OPEN_VSX} rel="noopener">Open VSX</a></dd></div>
+      <div><dt>The <code>vnoc</code> command alone</dt><dd><InstallCommand command={INSTALL_SCRIPT} /></dd></div>
+      <div><dt>By hand</dt><dd>The <code>.vsix</code> and CLI archives on the <a href={`${GITHUB}/releases`} rel="noopener">releases page</a>, with checksums and build attestations.</dd></div>
+    </dl>
+    <p class="fine">macOS on Apple silicon and Intel, Linux x64, Windows x64. <a href="/install">Every option</a></p>
+  </section>
+
+  <section class="wrap block" id="status">
+    <div class="block-head">
+      <h2>Where it stands.</h2>
+      <p>V-NOC is early. The command line is experimental until 1.0. It is used every day on its own code.</p>
+    </div>
+    <div class="status">
+      <div>
+        <h3>Languages</h3>
+        <ul class="langs">
+          {languages.map((l) => <li class:list={{ next: !l.ok }}><span>{l.name}</span><span>{l.ok ? 'Supported' : 'Next'}</span></li>)}
+        </ul>
+        <p class="fine">Each language is one driver program, so adding one does not touch the rest.</p>
+      </div>
+      <div>
+        <h3>Releases</h3>
+        <ol class="releases">
+          {RELEASES.map((r) => <li class:list={{ planned: r.planned }}><span class="v">{r.v}</span><span>{r.what}</span></li>)}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap block who" id="who">
+    <h2>Who builds it.</h2>
+    <p>
+      I kept rebuilding the same map in my head every time I opened an unfamiliar function, so I wrote a tool to keep it.
+      V-NOC is written in Rust and TypeScript, and I use it every day on V-NOC itself. Tell me what breaks, on
+      <a href={DISCORD} rel="noopener">Discord</a> or in <a href={`${GITHUB}/issues`} rel="noopener">an issue</a>.
+    </p>
+  </section>
+</Base>
+
+<style>
+  .hero { padding-top: 64px; }
+  .hero-text { display: grid; gap: 28px; align-items: end; }
+  .hero-title, .hero-side { display: grid; justify-items: start; }
+  @media (min-width: 1024px) {
+    .hero-text { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 64px; }
+    .hero-side { padding-bottom: 6px; }
+  }
+  .pre {
+    font-size: 0.875rem; font-weight: 500; color: var(--text-muted); text-decoration: none;
+    padding: 3px 10px; border: 1px solid var(--border); border-radius: 999px;
+  }
+  .pre:hover { color: var(--text); }
+  h1 {
+    margin-top: 24px; max-width: 12ch; text-wrap: balance;
+    font-size: clamp(2.5rem, 5.6vw, 4.5rem); line-height: 0.98; font-weight: 600; letter-spacing: -0.035em;
+  }
+  .lede { max-width: 36rem; font-size: clamp(1.125rem, 1.6vw, 1.3125rem); line-height: 1.55; color: var(--text-muted); }
+  .actions { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn {
+    display: inline-flex; align-items: center; height: 44px; padding-inline: 20px; border-radius: 8px;
+    font-weight: 600; text-decoration: none; border: 1px solid var(--border); background: var(--surface);
+  }
+  .btn:hover { border-color: var(--text-faint); }
+  .btn.primary { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
+  .btn.primary:hover { filter: brightness(1.07); }
+  .fine { margin-top: 18px; font-size: 0.875rem; color: var(--text-faint); }
+  .fine a { color: var(--text-muted); }
+  .wide { max-width: 1424px; margin-top: 56px; }
+
+  .story-top { padding-block: var(--story-gap) 0; }
+  .story { display: grid; gap: var(--story-gap); padding-block: var(--story-gap) 40px; }
+  .story-intro { max-width: 40rem; font-size: 1.125rem; color: var(--text-muted); }
+  .story-intro code { color: var(--text); font-size: 0.95em; }
+  .story-intro a { color: var(--text); }
+
+  .block { padding-block: 112px 0; }
+  .block-head { display: grid; gap: 14px; max-width: 40rem; margin-bottom: 40px; }
+  h2 { font-size: clamp(1.875rem, 3.4vw, 2.5rem); line-height: 1.1; font-weight: 600; letter-spacing: -0.02em; }
+  .block-head p { font-size: 1.0625rem; color: var(--text-muted); }
+  .block-head strong { color: var(--text); font-weight: 600; }
+
+  .films { display: grid; gap: 24px; }
+  .films video { width: 100%; aspect-ratio: 16 / 10; border-radius: 10px; background: #1f1f1f; box-shadow: 0 0 0 1px var(--border); }
+  .films figcaption { margin-top: 10px; font-size: 0.875rem; color: var(--text-faint); }
+  @media (min-width: 900px) { .films { grid-template-columns: 1fr 1fr; } }
+
+  .ways { margin: 0; border-top: 1px solid var(--border); }
+  .ways > div { display: grid; gap: 6px; padding-block: 18px; border-bottom: 1px solid var(--border); }
+  .ways dt { font-weight: 600; }
+  .ways dd { margin: 0; color: var(--text-muted); min-width: 0; }
+  .ways a { color: var(--link); }
+  .ways code { font-size: 0.9em; }
+  @media (min-width: 900px) { .ways > div { grid-template-columns: 18rem 1fr; align-items: center; gap: 24px; } }
+
+  .status { display: grid; gap: 56px; }
+  @media (min-width: 900px) { .status { grid-template-columns: 1fr 1.4fr; gap: 80px; } }
+  .status h3 { font-size: 1rem; font-weight: 600; margin-bottom: 12px; }
+  .langs, .releases { border-top: 1px solid var(--border); }
+  .langs li, .releases li { display: flex; gap: 16px; padding-block: 11px; border-bottom: 1px solid var(--border); }
+  .langs li span:last-child { margin-left: auto; color: var(--text-muted); font-size: 0.9375rem; }
+  .langs li.next span:last-child { color: var(--text-faint); }
+  .releases .v { flex: none; width: 3.5rem; font-family: var(--font-mono); font-size: 0.875rem; color: var(--text); padding-top: 2px; }
+  .releases li { color: var(--text-muted); }
+  .releases li.planned { color: var(--text-faint); }
+  .releases li.planned .v { color: var(--text-faint); }
+
+  .who { max-width: 44rem; display: grid; gap: 16px; padding-bottom: 40px; }
+  .who p { font-size: 1.125rem; line-height: 1.65; color: var(--text-muted); }
+  .who a { color: var(--text); }
+</style>

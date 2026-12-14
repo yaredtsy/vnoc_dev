@@ -1,0 +1,252 @@
+---
+// The scroll story of the home page (plan/scroll-story/): the file scrolls by, its functions fold into cards, the cards become a grid,
+// one opens, and its calls appear. All motion is ./fold.ts: render(p) is a pure function of the scroll progress p (?p= freezes it,
+// ?debug shows a slider). Without JS, with reduced motion, or on a phone (≤ 767 px) the animated section is hidden and the four static
+// scenes below it are shown instead (the `html.anim` gate is set by FoldGate.astro, in the page's <head>).
+import Window from '../replica/Window.astro';
+import Tree from '../replica/Tree.astro';
+import CodeLines from '../replica/CodeLines.astro';
+import StoryStep from '../StoryStep.astro';
+import { functions, lineCount, slice, runLoopCalls, executeCalls, node } from '../../demo/pi';
+import callsRunLoop from '../../demo/pi/calls-runLoop.json';
+import { HERO, WIN_H, WIN_W } from './constants';
+import { groupsFromFunctions } from './schedule';
+
+// What runLoop calls (column 2) and what executeToolCalls calls (column 3): the cards that travel in B4.
+const deeper = Object.fromEntries((callsRunLoop as any).root.children.map((c: any) => [c.name, (c.children ?? []).length]));
+const callee: Record<string, { col: 2 | 3; i: number; line: number; chip: number }> = {};
+runLoopCalls.forEach((c, i) => (callee[c.name] = { col: 2, i, line: c.line, chip: deeper[c.name] }));
+executeCalls.forEach((c, i) => (callee[c.name] = { col: 3, i, line: c.line, chip: 0 }));
+const cardFns = [...functions.filter((f) => f.name !== HERO), functions.find((f) => f.name === HERO)!]; // the hero card is last: on top
+
+// One group per top-level function (tree.json depth 1, kind "function") and one per gap between them.
+const groups = groupsFromFunctions(functions.map((f) => ({ name: f.name, lines: f.lines! })), lineCount).map((g) => ({
+  kind: g.fn ? 'fn' : 'gap', from: g.from, to: g.from + g.lines - 1, name: g.fn ? g.name : undefined,
+}));
+---
+<a class="skip fold-skip" href="#docs">Skip the animation</a>
+<section id="fold">
+      <div class="stage">
+        <div class="captions">
+          <div class="cap" data-cap="0">
+            <span class="action">agent-loop.ts</span>
+            <h3>{lineCount} lines. Where do you start?</h3>
+            <p class="muted">This is the loop at the heart of pi, an open source coding agent.</p>
+          </div>
+          <div class="cap" data-cap="1">
+            <span class="action">Structure</span>
+            <h3>Every function becomes a node.</h3>
+            <p class="muted">V-NOC parses the file and shows what is inside it.</p>
+          </div>
+          <div class="cap" data-cap="2">
+            <span class="action">Structure</span>
+            <h3>Every function is a card.</h3>
+            <p class="muted">The same tree is in the side bar. Nothing to configure.</p>
+          </div>
+          <div class="cap" data-cap="3">
+            <span class="action">Focus</span>
+            <h3>Look at one thing.</h3>
+            <p class="muted">Everything else steps back. The card holds that function's code, not the whole file.</p>
+          </div>
+          <div class="cap" data-cap="4">
+            <span class="action">Show Calls</span>
+            <h3>See what it calls, one level at a time.</h3>
+            <p class="muted">They appear beside it, joined at the line of each call. You choose what to open.</p>
+          </div>
+        </div>
+
+        <Window w={WIN_W} h={WIN_H} crumbs={['agent', 'src', 'agent-loop.ts', 'runLoop']} class="fold-win" aria-hidden="true" inert>
+          <div class="r-editor">
+            <div class="sb" aria-hidden="true">
+              <div class="sb-full"><Tree /></div>
+              <div class="sb-one"><Tree selected="runLoop" only={['runLoop']} heading="Structure · focused" /></div>
+            </div>
+            <div class="r-tabs"><span class="r-tab on">agent-loop.ts</span></div>
+            <div class="r-editor-body vp">
+              <div class="dots"></div>
+              <div class="world">
+                {groups.map((g, i) => (
+                  <div class={`g ${g.kind}`} data-i={i} data-kind={g.kind} data-from={g.from} data-to={g.to} data-name={g.name}>
+                    <div class="clip">
+                      {g.kind === 'fn' && <div class="tint" />}
+                      <CodeLines from={g.from} to={g.to} />
+                    </div>
+                    {g.kind === 'fn' && (
+                      <>
+                        <i class="ln lt" /><i class="ln ll" /><i class="ln lr" /><i class="ln lb" />
+                      </>
+                    )}
+                  </div>
+                ))}
+                <svg class="edges" width="1" height="1" aria-hidden="true">
+                  {[0, 1, 2, 3, 4, 5].map((i) => (
+                    <>
+                      <mask id={`em${i}`} maskUnits="userSpaceOnUse" x="0" y="0" width="3000" height="3000"><path class="draw" data-i={i} pathLength="1" /></mask>
+                      <path class="edge" data-i={i} mask={`url(#em${i})`} />
+                    </>
+                  ))}
+                </svg>
+                {cardFns.map((f) => {
+                  const [a, b] = f.lines!;
+                  const co = callee[f.name];
+                  const hero = f.name === HERO;
+                  return (
+                    <div class="cardslot" data-card={f.name} data-col={co?.col} data-ci={co?.i}>
+                      <div class="r-card k-function cardface small">
+                        <div class="r-card-head"><span class="r-icon">ƒ</span><span class="r-name">{f.name}</span><span class="r-lines">{a}–{b}</span></div>
+                        <div class="r-sub s1">{slice(a, a).trim()}</div>
+                        {co && (
+                          <div class="r-sub s2">
+                            <span class="t">{node(f.name).lines[0]}–{node(f.name).lines[1]} · called at {co.line}</span>
+                            {co.chip > 0 && (
+                              <span class="chipx"><span class="r-chip ca">▸ {co.chip} {co.chip === 1 ? 'call' : 'calls'}</span>{f.name === 'executeToolCalls' && <span class="r-chip on cb">▾ {co.chip} calls</span>}</span>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                      {hero && (
+                        <>
+                          <div class="open r-card k-function body">
+                            <div class="r-card-head"><span class="r-icon">ƒ</span><span class="r-name">{f.name}</span><span class="r-lines">{a}–{b}</span></div>
+                            <div class="ob"><div class="oscroll"><CodeLines from={a} to={b} lit={runLoopCalls.map((c) => [c.line, c.line] as [number, number])} /></div></div>
+                            <div class="r-card-foot">
+                              <span class="chipx"><span class="r-chip ca">▸ {runLoopCalls.length} calls</span><span class="r-chip on cb">▾ {runLoopCalls.length} calls</span></span>
+                              <span class="r-chip doc">1 doc</span>
+                            </div>
+                          </div>
+                          <i class="ol ot" /><i class="ol or" /><i class="ol ob2" />
+                        </>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+              <div class="r-ruler" aria-hidden="true"><span class="thumb"></span></div>
+            </div>
+            <div class="r-status"><span class="st-lines">{lineCount} lines</span><span>TypeScript</span></div>
+          </div>
+        </Window>
+      </div>
+    </section>
+<div class="wrap fold-static">
+  <StoryStep decorative id="file" action="agent-loop.ts" heading={`${lineCount} lines. Where do you start?`}>
+    <p>This is the loop at the heart of pi. One file, {functions.length} functions. To change one of them, you first rebuild the map in your head.</p>
+  </StoryStep>
+  <StoryStep decorative id="structure" action="Structure" heading="Every function is a card.">
+    <p>V-NOC parses the file and shows what is inside it: functions, classes, their lines. The same tree is in the side bar. Nothing to configure.</p>
+  </StoryStep>
+  <StoryStep decorative id="focus" action="Focus" heading="Look at one thing.">
+    <p>Focus on <code>runLoop</code> and everything else steps back. The card holds that function's code, not the whole file.</p>
+  </StoryStep>
+  <StoryStep decorative id="calls" action="Show Calls" heading="See what it calls, one level at a time.">
+    <p><code>runLoop</code> calls {runLoopCalls.length} functions. They appear beside it, joined at the line of each call. Open one, here <code>executeToolCalls</code>, and its own calls appear in the next column.</p>
+    <p>You choose what to open, so the canvas never turns into a wall of lines.</p>
+  </StoryStep>
+</div>
+
+<div id="debug" hidden>
+  <input type="range" min="0" max="1" step="0.001" value="0" aria-label="progress" />
+  <output>p = 0.000</output>
+</div>
+
+<script>
+  import './fold';
+</script>
+
+<style is:global>
+
+  html:not(.anim) #fold { display: none; }
+  html.anim .fold-static { display: none; }
+  .fold-static { display: grid; gap: var(--story-gap); padding-block: var(--story-gap) 0; }
+  #fold { height: 600vh; position: relative; }
+  /* The "Skip the animation" link: shown on focus only (position: fixed, unlike the page's own skip link). */
+  html:not(.anim) .fold-skip { display: none; }
+  .fold-skip { position: fixed; }
+  .skip.fold-skip:focus { top: calc(var(--topbar-h) + 8px); }
+  #fold {
+    --wrap-pad: 24px; --cap-w: clamp(240px, 22.2vw, 320px); --cap-gap: clamp(32px, 3.3vw, 48px); pointer-events: none;
+    /* The stage's geometry, from the viewport alone (percentages are of the section's width): the caption column starts at the page wrap's
+       left edge, the window runs to a 24 px gutter. The joins (one story gap to the text above and to the next scene) take out the
+       stage's empty space above and below the window with negative margins: pure CSS, so nothing moves after load. */
+    --pad-l: calc(max(0px, (100% - 1200px) / 2) + var(--wrap-pad));
+    --col-w: calc(100% - var(--pad-l) - 24px - var(--cap-w) - var(--cap-gap));
+    --stage-h: calc(100vh - var(--topbar-h));
+    --win-h: min(calc(var(--col-w) * 700 / 1100), calc(var(--stage-h) - 48px));
+    --off-bottom: calc((var(--stage-h) - var(--win-h)) / 2);
+    --off-top: var(--off-bottom);
+    margin-top: calc(var(--story-gap) - var(--off-top));
+    margin-bottom: calc(var(--off-bottom) * -1);
+  }
+  @media (min-width: 1024px) { #fold { --wrap-pad: 32px; } }
+  /* Sticky below the top bar; the caption column starts at the page wrap's left edge (the same x as every heading), the window bleeds
+     to a 24 px viewport gutter on the right. */
+  #fold .stage {
+    position: sticky; top: var(--topbar-h); height: calc(100vh - var(--topbar-h)); overflow: hidden;
+    display: grid; grid-template-columns: var(--cap-w) minmax(0, 1fr); column-gap: var(--cap-gap); align-items: center;
+    padding: 0 24px 0 var(--pad-l);
+  }
+  #fold .captions { position: relative; height: 12rem; }
+  #fold .cap { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 12px; opacity: 0; }
+  #fold .cap[data-cap='0'] { opacity: 1; }
+  #fold .cap h3 { max-width: 14em; font-size: clamp(1.5rem, 2.6vw, 1.875rem); line-height: 1.2; font-weight: 600; letter-spacing: -0.01em; }
+  #fold .cap p { font-size: 1.0625rem; line-height: 1.65; }
+  /* the same label as the home page's story steps (StoryStep.astro .action) */
+  #fold .cap .action {
+    align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px;
+    border: 1px solid var(--border); border-radius: 4px; background: var(--surface);
+    font: 500 0.8125rem/1 var(--font-sans, inherit); color: var(--text-muted);
+  }
+  #fold .fold-win { width: min(100%, calc((100vh - var(--topbar-h) - 48px) * 1100 / 700)); justify-self: center; }
+  #fold .fold-win .r-editor { position: relative; }
+  #fold .vp { padding: 0 !important; background: var(--r-bg); }
+  #fold .world { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; will-change: transform; }
+  #fold .g { position: absolute; left: 0; top: 0; width: max-content; }
+  #fold .g .clip { position: relative; will-change: clip-path, opacity; }
+  #fold .g .r-code { display: block; }
+  #fold .g .r-code pre { padding: 0; font: 12px/16.5px var(--r-mono); }
+  #fold .g.gap .r-code .line { color: inherit; }
+  #fold .tint { position: absolute; inset: 0; background: rgb(177 128 215 / 0.08); opacity: 0; }
+  #fold .ln { position: absolute; left: 0; top: 0; display: block; opacity: 0; transform-origin: 0 0; background: rgb(177 128 215 / 0.5); }
+  #fold .ln.ll { background: var(--k, #b180d7); }
+  #fold .cardslot { position: absolute; left: 0; top: 0; width: 240px; height: 46px; opacity: 0; visibility: hidden; }
+  #fold .cardface { position: relative !important; width: 240px; height: 46px; box-sizing: border-box; }
+  #fold .cardface .r-sub.s2 { position: absolute; left: 0; right: 0; top: 23px; margin: 0; padding: 0 8px 0 25px; display: flex; align-items: center; gap: 6px; opacity: 0; height: 16px; }
+  #fold .cardface .s2 .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  #fold .chipx { position: relative; display: inline-block; flex: none; }
+  #fold .chipx .cb { position: absolute; left: 0; top: 0; opacity: 0; white-space: nowrap; }
+  #fold .chipx .ca { white-space: nowrap; }
+  #fold .open { position: absolute !important; left: 0; top: 0; width: 400px; height: 480px; border: 0 !important; border-left: 3px solid var(--k) !important; box-shadow: none !important; visibility: hidden; display: flex; flex-direction: column; }
+  #fold .open .ob { flex: 1; min-height: 0; overflow: hidden; }
+  #fold .open .oscroll { will-change: transform; }
+  #fold .open .r-code pre { padding: 6px 0; font: 11.5px/16px var(--r-mono); }
+  #fold .open .r-card-foot { flex: none; align-items: center; }
+  #fold .ol { position: absolute; left: 0; top: 0; display: block; background: var(--r-select); opacity: 0; transform-origin: 0 0; visibility: hidden; }
+  #fold .ol.ot,#fold .ol.ob2 { width: 400px; height: 1px; }
+  #fold .ol.or { width: 1px; height: 480px; }
+  #fold .edges { max-width: none; position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+  #fold .edge { fill: none; stroke: var(--r-edge); stroke-width: 1.5; stroke-dasharray: 5 4; }
+  #fold .draw { fill: none; stroke: #fff; stroke-width: 8; stroke-dasharray: 1; stroke-dashoffset: 1; }
+  #fold .dots { position: absolute; left: 0; top: 0; width: 1500px; height: 1100px; transform-origin: 0 0; opacity: 0; background: radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1.2px) 0 0 / 20px 20px; }
+  #fold .sb { position: absolute; left: 0; top: 0; bottom: 0; width: 220px; z-index: 3; overflow: hidden; background: var(--r-side); border-right: 1px solid var(--r-line); transform: translateX(-100%); visibility: hidden; }
+  #fold .sb > div { position: absolute; inset: 0; }
+  #fold .sb .r-side { width: 220px; height: 100%; border: 0; }
+  #fold .sb-one { opacity: 0; }
+  #fold .r-crumbs span.hide { display: none; }
+  #fold .r-ruler .thumb { top: 0; height: 100px; transform-origin: 0 0; }
+  #debug {
+    position: fixed; right: 12px; bottom: 12px; z-index: 10; display: flex; gap: 10px; align-items: center;
+    padding: 8px 12px; background: rgb(0 0 0 / 0.8); color: #fff; font: 12px var(--font-mono); border-radius: 6px;
+  }
+  #debug[hidden] { display: none; }
+  #debug input { width: 240px; }
+  @media (max-width: 1023px) {
+    #fold { /* captions (7rem) above the window, centred together */
+      --col-w: calc(100% - 2 * var(--wrap-pad));
+      --off-bottom: calc((var(--stage-h) - 7rem - 12px - var(--win-h)) / 2);
+      --off-top: calc(var(--off-bottom) + 7rem + 12px);
+    }
+    #fold .stage { grid-template-columns: 1fr; align-content: center; gap: 12px; padding: 0 var(--wrap-pad); }
+    #fold .captions { height: 7rem; }
+    #fold .cap h3 { font-size: 1.3rem; }
+  }
+</style>

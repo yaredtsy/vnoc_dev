@@ -1,0 +1,48 @@
+---
+// The hero: the whole product at once. The structure tree, runLoop with what it calls (executeToolCalls opened one more
+// level), and the note on runLoop in the docs panel. The story below takes it apart one scene at a time.
+import Window from './Window.astro';
+import CodeLines from './CodeLines.astro';
+import Card from './Card.astro';
+import Tree from './Tree.astro';
+import { node, runLoopCalls, executeCalls, doc } from '../../demo/pi';
+import callsRunLoop from '../../demo/pi/calls-runLoop.json';
+
+const W = 1360, H = 620;
+const run = node('runLoop');
+const FROM = 263, TO = 285, LH = 16;
+const rc = { x: 16, y: 26, w: 290 };
+const deeper = Object.fromEntries((callsRunLoop as any).root.children.map((c: any) => [c.name, (c.children ?? []).length]));
+const col2 = runLoopCalls.map((c, i) => ({ ...c, n: node(c.name), x: 350, y: 36 + i * 104, w: 250 }));
+const exec = col2.find((c) => c.name === 'executeToolCalls')!;
+const col3 = executeCalls.map((c, i) => ({ ...c, n: node(c.name), x: 630, y: 330 + i * 92, w: 206 }));
+const lineY = (l: number) => (l >= FROM && l <= TO ? rc.y + 37 + (l - FROM) * LH + LH / 2 : rc.y + 15);
+const curve = (x1: number, y1: number, x2: number, y2: number) => {
+  const m = (x1 + x2) / 2;
+  return `M${x1} ${y1} C${m} ${y1} ${m} ${y2} ${x2} ${y2}`;
+};
+---
+<Window w={W} h={H} crumbs={['agent', 'src', 'agent-loop.ts', 'runLoop']} class="hero-win">
+  <Tree selected="runLoop" max={22} />
+  <div class="r-canvas">
+    <svg class="r-edges" width={840} height={H - 32} aria-hidden="true">
+      {col2.map((c) => <path d={curve(rc.x + rc.w, lineY(c.line), c.x, c.y + 18)} />)}
+      {col3.map((c) => <path d={curve(exec.x + exec.w, exec.y + 18, c.x, c.y + 18)} />)}
+    </svg>
+    <Card name="runLoop" lines={run.lines} x={rc.x} y={rc.y} w={rc.w} state="selected" docs={1} calls={runLoopCalls.length} open>
+      <CodeLines from={FROM} to={TO} lit={runLoopCalls.map((c) => [c.line, c.line] as [number, number])} />
+    </Card>
+    {col2.map((c) => (
+      <Card name={c.name} x={c.x} y={c.y} w={c.w} sub={`lines ${c.n.lines[0]}–${c.n.lines[1]}, called at line ${c.line}`} calls={deeper[c.name]} open={c.name === 'executeToolCalls'} />
+    ))}
+    {col3.map((c) => <Card name={c.name} x={c.x} y={c.y} w={c.w} sub={`lines ${c.n.lines[0]}–${c.n.lines[1]}, called at line ${c.line}`} />)}
+  </div>
+  <aside class="r-panel">
+    <div class="r-side-head">Docs <span class="r-on">runLoop</span></div>
+    <div class="r-doc">
+      <div class="r-h">{doc.title}</div>
+      <div class="r-doc-body" set:html={doc.html} />
+    </div>
+    <div class="r-doc-path">.vnoc/nodes/4N/1J9YWX…/why-a-cut-off-reply-fails-its-tool-calls.md</div>
+  </aside>
+</Window>

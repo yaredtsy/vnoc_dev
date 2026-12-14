@@ -1,0 +1,36 @@
+---
+interface Props { command: string }
+const { command } = Astro.props;
+---
+<div class="cmd" data-install>
+  <code><span class="prompt">$</span> <span data-text>{command}</span></code>
+  <button type="button" data-copy aria-label="Copy command">Copy</button>
+</div>
+<style>
+  .cmd {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px 8px 8px 16px;
+  }
+  code { font-size: 0.875rem; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+  .prompt { color: var(--text-faint); user-select: none; }
+  button {
+    flex: none; font: 500 0.8125rem var(--font-mono); color: var(--text); background: var(--surface-2);
+    border: 1px solid var(--border); border-radius: 6px; padding: 6px 12px; cursor: pointer;
+  }
+  button:hover { border-color: var(--text-faint); }
+</style>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-install]').forEach((box) => {
+    const btn = box.querySelector<HTMLButtonElement>('[data-copy]')!;
+    const text = box.querySelector('[data-text]')!.textContent ?? '';
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(text);
+        btn.textContent = 'Copied';
+        setTimeout(() => (btn.textContent = 'Copy'), 1500);
+      } catch {
+        btn.textContent = 'Press ⌘C';
+      }
+    });
+  });
+</script>

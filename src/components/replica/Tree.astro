@@ -1,0 +1,25 @@
+---
+// The STRUCTURE view of the side bar: the folders down to agent-loop.ts, then what is inside it, as `vnoc tree` lists it.
+import { rows, type Row } from '../../demo/pi';
+
+interface Props { selected?: string; only?: string[]; max?: number; heading?: string }
+const { selected, only, max = 40, heading = 'Structure' } = Astro.props;
+const shown: Row[] = (only ? rows.filter((r) => r.depth === 1 && only.includes(r.name)) : rows).slice(0, max);
+const icon = (k: Row['kind']) => ({ function: 'ƒ', class: 'C', file: '▤' })[k];
+---
+<aside class="r-side">
+  <div class="r-side-head">{heading}</div>
+  <ul class="r-tree">
+    <li class="r-row" style="--d:0"><span class="tw">▾</span><span class="ic k-folder">▸</span>agent</li>
+    <li class="r-row" style="--d:1"><span class="tw">▾</span><span class="ic k-folder">▸</span>src</li>
+    <li class="r-row" style="--d:2"><span class="tw">▾</span><span class="ic k-file">▤</span>agent-loop.ts</li>
+    {shown.map((r) => (
+      <li class:list={['r-row', { sel: r.name === selected }]} style={`--d:${r.depth + 2}`}>
+        <span class="tw"></span>
+        <span class:list={['ic', `k-${r.kind}`]}>{icon(r.kind)}</span>
+        <span class="nm">{r.name}</span>
+        {r.docs > 0 && <span class="badge">{r.docs}</span>}
+      </li>
+    ))}
+  </ul>
+</aside>

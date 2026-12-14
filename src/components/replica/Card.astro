@@ -1,0 +1,39 @@
+---
+// A node card on the canvas, with the anatomy of the real one (webview/src/node-card): the kind stripe, the icon, the name and
+// lines in the header, the code inside, chips in the footer.
+interface Props {
+  name: string;
+  kind?: 'function' | 'class' | 'file';
+  lines?: [number, number] | null;
+  x: number;
+  y: number;
+  w: number;
+  h?: number;
+  state?: 'selected' | 'ring' | 'dim' | 'hit';
+  docs?: number;
+  calls?: number;
+  open?: boolean;
+  sub?: string;
+}
+const { name, kind = 'function', lines, x, y, w, h, state, docs = 0, calls, open, sub } = Astro.props;
+const icon = { function: 'ƒ', class: 'C', file: '▤' }[kind];
+const hasBody = Astro.slots.has('default');
+---
+<div
+  class:list={['r-card', `k-${kind}`, state && `is-${state}`, { body: hasBody }]}
+  style={`left:${x}px;top:${y}px;width:${w}px;${h ? `height:${h}px;` : ''}`}
+>
+  <div class="r-card-head">
+    <span class="r-icon">{icon}</span>
+    <span class="r-name" title={name}>{name}</span>
+    {lines && <span class="r-lines">{lines[0]}–{lines[1]}</span>}
+  </div>
+  {sub && <div class="r-sub">{sub}</div>}
+  {hasBody && <div class="r-card-body"><slot /></div>}
+  {(docs > 0 || calls !== undefined) && (
+    <div class="r-card-foot">
+      {calls !== undefined && <span class:list={['r-chip', { on: open }]}>{open ? '▾' : '▸'} {calls} {calls === 1 ? 'call' : 'calls'}</span>}
+      {docs > 0 && <span class="r-chip doc">{docs} doc</span>}
+    </div>
+  )}
+</div>

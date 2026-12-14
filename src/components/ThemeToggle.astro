@@ -1,0 +1,12 @@
+<button type="button" id="theme-toggle" aria-label="Toggle light and dark theme">◐</button>
+<style>
+  button { background: none; border: 0; color: var(--text-muted); font-size: 1.125rem; cursor: pointer; padding: 6px 8px; border-radius: 6px; }
+  button:hover { color: var(--text); background: var(--surface-2); }
+</style>
+<script>
+  document.getElementById('theme-toggle')?.addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem('theme', next); } catch {}
+  });
+</script>

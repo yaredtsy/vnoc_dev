@@ -1,0 +1,14 @@
+---
+// Goes in the page's <head> (slot="head" in Base.astro): sets `html.anim` when the animated scroll story may run: JS on, no reduced-motion
+// preference and a window wider than a phone. Everything else gets the four static scenes (Fold.astro). Changing the preference reloads.
+// ?anim forces the animation (lab measurements on a phone-sized window).
+import { PHONE_MAX } from './constants';
+---
+<script is:inline define:vars={{ PHONE_MAX }}>
+  (function () {
+    var d = document.documentElement;
+    var q = matchMedia('(prefers-reduced-motion: reduce), (max-width: ' + PHONE_MAX + 'px)');
+    if (!q.matches || /[?&]anim\b/.test(location.search)) d.classList.add('anim');
+    if (q.addEventListener) q.addEventListener('change', function () { location.reload(); });
+  })();
+</script>

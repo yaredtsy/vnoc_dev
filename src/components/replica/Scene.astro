@@ -1,0 +1,195 @@
+---
+// One prepared state of the replica per scene of the story (plan/06 §4). Static: the island of P3–P5 animates between these.
+import Window from './Window.astro';
+import CodeLines from './CodeLines.astro';
+import Card from './Card.astro';
+import Tree from './Tree.astro';
+import { node, functions, runLoopCalls, executeCalls, tour, doc, terminal, lineCount, FILE } from '../../demo/pi';
+import callsRunLoop from '../../demo/pi/calls-runLoop.json';
+
+export type SceneId = 'file' | 'structure' | 'focus' | 'calls' | 'docs' | 'tours' | 'agents' | 'search';
+interface Props { scene: SceneId; w?: number; h?: number; side?: boolean }
+const { scene, h = 500 } = Astro.props;
+// The calls scene needs room for three columns of long names: a wider window, scaled down the same way.
+const w = scene === 'calls' ? 880 : (Astro.props.w ?? 760);
+
+const run = node('runLoop');
+const crumbsFile = ['agent', 'src', 'agent-loop.ts'];
+const crumbsRun = [...crumbsFile, 'runLoop'];
+
+// --- the grid of functions (structure, search)
+const grid = functions.map((f, i) => ({ f, x: 16 + (i % 3) * 164, y: 16 + Math.floor(i / 3) * 56 }));
+const searchHits = ['emitToolExecutionEnd', 'emitToolResultMessage', 'emitToolExecutionUpdate'];
+
+// --- calls: runLoop on the left, what it calls in a column, executeToolCalls opened into a third
+const CODE_FROM = 259, CODE_TO = 281, LINE_H = 16;
+const runCard = { x: 16, y: 22, w: 290 };
+const deeper = Object.fromEntries(
+  (callsRunLoop as any).root.children.map((c: any) => [c.name, (c.children ?? []).length]),
+);
+const col2 = runLoopCalls.map((c, i) => ({ ...c, n: node(c.name), x: 350, y: 30 + i * 96, w: 250 }));
+const col3 = executeCalls.map((c, i) => ({ ...c, n: node(c.name), x: 630, y: 300 + i * 84, w: 206 }));
+const exec = col2.find((c) => c.name === 'executeToolCalls')!;
+const lineY = (line: number) =>
+  line >= CODE_FROM && line <= CODE_TO ? runCard.y + 31 + 6 + (line - CODE_FROM) * LINE_H + LINE_H / 2 : runCard.y + 15;
+const curve = (x1: number, y1: number, x2: number, y2: number) => {
+  const m = (x1 + x2) / 2;
+  return `M${x1} ${y1} C${m} ${y1} ${m} ${y2} ${x2} ${y2}`;
+};
+const callLines = runLoopCalls.map((c) => c.line);
+
+// --- tours
+const steps = tour.steps;
+const current = steps.findIndex((s) => s.id === 's4.b1');
+const step = steps[current];
+const stopIndex = tour.stops.findIndex((s) => s.id === step.stop);
+// The tour map: the stops as a snake, three to a row.
+const mapPos = (i: number) => {
+  const row = Math.floor(i / 3), col = row % 2 === 0 ? i % 3 : 2 - (i % 3);
+  return { x: 18 + col * 166, y: 18 + row * 64 };
+};
+const short = (q: string) => q.replace(/^Agent\./, 'Agent.');
+---
+{scene === 'file' && (
+  <Window w={w} h={h} title="agent-loop.ts">
+    <div class="r-editor">
+      <div class="r-tabs"><span class="r-tab on">agent-loop.ts</span></div>
+      <div class="r-editor-body">
+        <CodeLines from={128} to={153} />
+        <div class="r-ruler" aria-hidden="true"><span style={`top:${(128 / lineCount) * 100}%;height:${(26 / lineCount) * 100}%`}></span></div>
+      </div>
+      <div class="r-status"><span>{FILE}</span><span>{lineCount} lines</span></div>
+    </div>
+  </Window>
+)}
+
+{scene === 'structure' && (
+  <Window w={w} h={h} crumbs={crumbsFile}>
+    <Tree selected="runLoop" />
+    <div class="r-canvas">
+      {grid.map(({ f, x, y }) => (
+        <Card name={f.name} sub={`lines ${f.lines![0]}–${f.lines![1]}`} x={x} y={y} w={156} state={f.name === 'runLoop' ? 'selected' : undefined} />
+      ))}
+    </div>
+  </Window>
+)}
+
+{scene === 'focus' && (
+  <Window w={w} h={h} crumbs={crumbsRun}>
+    <Tree selected="runLoop" only={['runLoop']} heading="Structure · focused" />
+    <div class="r-canvas">
+      <Card name="runLoop" lines={run.lines} x={22} y={20} w={474} state="selected" docs={1} calls={runLoopCalls.length}>
+        <CodeLines from={173} to={194} />
+      </Card>
+    </div>
+  </Window>
+)}
+
+{scene === 'calls' && (
+  <Window w={w} h={h} crumbs={crumbsRun}>
+    <div class="r-canvas">
+      <svg class="r-edges" width={w - 40} height={h - 32} aria-hidden="true">
+        {col2.map((c) => <path d={curve(runCard.x + runCard.w, lineY(c.line), c.x, c.y + 18)} />)}
+        {col3.map((c) => <path d={curve(exec.x + exec.w, exec.y + 18, c.x, c.y + 18)} />)}
+      </svg>
+      <Card name="runLoop" lines={run.lines} x={runCard.x} y={runCard.y} w={runCard.w} state="selected" docs={1} calls={runLoopCalls.length} open>
+        <CodeLines from={CODE_FROM} to={CODE_TO} lit={callLines.map((l) => [l, l] as [number, number])} />
+      </Card>
+      {col2.map((c) => (
+        <Card name={c.name} x={c.x} y={c.y} w={c.w} sub={`lines ${c.n.lines[0]}–${c.n.lines[1]}, called at line ${c.line}`} calls={deeper[c.name]} open={c.name === 'executeToolCalls'} />
+      ))}
+      {col3.map((c) => (
+        <Card name={c.name} x={c.x} y={c.y} w={c.w} sub={`lines ${c.n.lines[0]}–${c.n.lines[1]}, called at line ${c.line}`} />
+      ))}
+    </div>
+  </Window>
+)}
+
+{scene === 'docs' && (
+  <Window w={w} h={h} crumbs={crumbsRun}>
+    <div class="r-canvas narrow">
+      <Card name="runLoop" lines={run.lines} x={18} y={22} w={404} state="selected" docs={1} calls={runLoopCalls.length}>
+        <CodeLines from={168} to={189} lit={[[171, 171]]} />
+      </Card>
+    </div>
+    <aside class="r-panel">
+      <div class="r-side-head">Docs <span class="r-on">runLoop</span></div>
+      <div class="r-doc">
+        <div class="r-h">{doc.title}</div>
+        <div class="r-doc-body" set:html={doc.html} />
+      </div>
+      <div class="r-doc-path" title={doc.file}>.vnoc/nodes/4N/1J9YWX…/why-a-cut-off-reply-fails-its-tool-calls.md</div>
+    </aside>
+  </Window>
+)}
+
+{scene === 'tours' && (
+  <Window w={w} h={h} crumbs={['Tour', tour.title]} active="tours">
+    <aside class="r-side route">
+      <div class="r-side-head">Tours</div>
+      <div class="r-route-title">{tour.title}</div>
+      <ol class="r-route">
+        {tour.stops.map((s, i) => (
+          <li class:list={{ cur: i === stopIndex, done: i < stopIndex }}>
+            <span class="n">{i + 1}</span><span class="nm">{short(s.qualname)}</span>
+          </li>
+        ))}
+      </ol>
+      <div class="r-route-meta">pinned at bb08668 · written by pi</div>
+    </aside>
+    <div class="r-canvas tour">
+      <svg class="r-edges route" width={520} height={190} aria-hidden="true">
+        <polyline points={tour.stops.map((_, i) => { const p = mapPos(i); return `${p.x + 75},${p.y + 15}`; }).join(' ')} />
+      </svg>
+      {tour.stops.map((s, i) => {
+        const p = mapPos(i);
+        return <Card name={short(s.qualname)} x={p.x} y={p.y} w={150} state={i === stopIndex ? 'ring' : i > stopIndex ? 'dim' : undefined} />;
+      })}
+      <div class="r-stage">
+        <div class="r-stage-code">
+          <CodeLines from={245} to={262} lit={[step.lines as [number, number]]} />
+        </div>
+        <div class="r-stage-text">
+          <div class="r-stage-where">Stop {stopIndex + 1} of {tour.stops.length} · runLoop</div>
+          <div class="r-h">{step.title}</div>
+          <p>{step.text}</p>
+          <div class="r-stage-nav">
+            <span class="r-btn">‹ Prev</span>
+            <span class="r-count">{current + 1} / {steps.length}</span>
+            <span class="r-btn primary">Next ›</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </Window>
+)}
+
+{scene === 'agents' && (
+  <Window w={w} h={h} title="Terminal: zsh">
+    <div class="r-term" tabindex="0" aria-label="Terminal output of vnoc find, show and doc read">
+      <pre>{terminal.split('\n').map((l) => (
+        l.startsWith('$ ') ? <span class="cmd"><span class="ps">$</span>{l.slice(1)}{'\n'}</span> : <span>{l}{'\n'}</span>
+      ))}</pre>
+    </div>
+  </Window>
+)}
+
+{scene === 'search' && (
+  <Window w={w} h={h} crumbs={crumbsFile} active="search">
+    <aside class="r-side wide">
+      <div class="r-search"><span class="q">emit kind:fn</span><span class="caret"></span></div>
+      <div class="r-side-head">Nodes (3)</div>
+      <ul class="r-results">
+        {searchHits.map((n) => {
+          const r = node(n);
+          return <li><span class="ic k-function">ƒ</span><span class="nm"><mark>emit</mark>{n.slice(4)}</span><span class="ln">{r.lines[0]}–{r.lines[1]}</span></li>;
+        })}
+      </ul>
+    </aside>
+    <div class="r-canvas">
+      {grid.map(({ f, x, y }) => (
+        <Card name={f.name} sub={`lines ${f.lines![0]}–${f.lines![1]}`} x={x} y={y} w={156} state={searchHits.includes(f.name) ? 'hit' : 'dim'} />
+      ))}
+    </div>
+  </Window>
+)}

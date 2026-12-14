@@ -1,0 +1,42 @@
+---
+// Lab page for the scroll story (plan/scroll-story/03-experiments.md). Not linked, noindex. The section itself is the component the home
+// page uses: src/components/fold/. ?p= freezes progress, ?debug shows a slider, ?anim forces the animation on a phone-sized window.
+import '@fontsource/ibm-plex-sans/latin-400.css';
+import '@fontsource/ibm-plex-sans/latin-600.css';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+import '@fontsource/ibm-plex-mono/latin-500.css';
+import '../../styles/tokens.css';
+import '../../styles/base.css';
+import Fold from '../../components/fold/Fold.astro';
+import FoldGate from '../../components/fold/FoldGate.astro';
+import { FILE } from '../../demo/pi';
+---
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Lab: fold</title>
+    <FoldGate />
+  </head>
+  <body class="lab">
+    <Fold />
+    <p class="after">End of the lab page. <code>{FILE}</code></p>
+
+    <script is:inline>
+      // Scale the windows (drawn at a fixed width) to their frame.
+      (function () {
+        var ro = new ResizeObserver(function (es) { es.forEach(function (e) { fit(e.target); }); });
+        function fit(el) { el.style.setProperty('--s', String(el.clientWidth / Number(el.dataset.w))); }
+        document.querySelectorAll('[data-fit]').forEach(function (el) { fit(el); ro.observe(el); });
+      })();
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  .lab { overflow-x: hidden; --topbar-h: 0px; }
+  .lab #fold { margin: 0 !important; } /* the lab page has no text around the section to join to */
+  .after { padding: 40px 24px 80px; text-align: center; color: var(--text-faint); }
+</style>

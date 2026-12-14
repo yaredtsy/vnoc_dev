@@ -1,0 +1,21 @@
+---
+// Lines `from`..`to` of agent-loop.ts, highlighted at build time with VS Code's Dark+ theme, numbered as in the file.
+// `lit` ranges get the tour's / the call site's highlight.
+import { Code } from 'astro:components';
+import type { ShikiTransformer } from 'shiki';
+import { slice } from '../../demo/pi';
+
+interface Props { from: number; to: number; lit?: [number, number][]; code?: string; lang?: string; class?: string }
+const { from, to, lit = [], code, lang = 'ts', class: cls } = Astro.props;
+
+const mark: ShikiTransformer = {
+  name: 'lit',
+  line(node, line) {
+    const n = from + line - 1;
+    if (lit.some(([a, b]) => n >= a && n <= b)) this.addClassToHast(node, 'lit');
+  },
+};
+---
+<div class:list={['r-code', cls]} style={`--start:${from - 1}`}>
+  <Code code={code ?? slice(from, to)} lang={lang as any} theme="dark-plus" transformers={[mark]} />
+</div>
