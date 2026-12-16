@@ -65,7 +65,7 @@
 .r-act.on { color: var(--r-bright); border-left-color: var(--r-bright); }
 .r-act.glyph.on { color: var(--r-green); border-left-color: var(--r-green); }
 .r-act svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.r-act.glyph circle { fill: currentColor; stroke: none; }
+.r-act svg.mark { fill: currentColor; stroke: none; } /* the extension's view-container icon, media/vnoc.svg */
 
 /* side bar */
 .r-side.wide { width: 220px; }

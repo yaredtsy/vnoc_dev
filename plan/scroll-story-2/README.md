@@ -74,7 +74,9 @@ Every node below is on screen when the next chapter needs it. Nothing is introdu
 | E8 length and feel (by hand) | ✅ length kept; C1 → C2 jump fixed in E8a (04 §16) |
 | T2 – T4 build | ✅ T2, T3, T4 (04 §17 – §21): **scroll story 2 is on the home page** |
 | Left by hand | Safari scroll of the home page; commit |
-| E9 website backdrop (08) | ▶ three levels on /lab/backdrop (06 §P-E9); you pick; then T5 puts it on the home page |
+| F1 top bar: real logo, compact Install | ✅ F1 and F1b (one mark: top bar, favicon, replica activity bar, touch icon on #121417) |
+| Carry into T5 | home vs /lab/circle now differs in every G frame (14 – 904 px), also with the old icon: trace it (likely a page offset since F1 or E9), make it 0 again |
+| E9 website backdrop (08) | ✅ visible after E9b (08 §7); ▶ 06 §P-E9c adds level d, the neon grid (08 §8); then you compare c / d, tune, pick; then T5 |
 
 ## How to work with Sonnet
 

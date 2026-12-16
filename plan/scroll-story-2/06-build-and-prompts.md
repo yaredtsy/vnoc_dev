@@ -426,3 +426,111 @@ Open every image you cite after your last code edit, and list them; re-render an
 and astro build at the end and give their last lines. Report back: each check pass / fail with evidence (frames, numbers), any
 proposed change to plan/scroll-story-2/08-backdrop.md (don't edit the plan), files changed. Do not commit.
 ```
+
+---
+
+## P-F1 · The real logo, and a lighter Install button in the top bar
+
+```
+In /Users/yared/Documents/Programing/rust/vnoc-landing, two small fixes in the top bar (src/components/TopBar.astro), from the user's
+review of the home page.
+
+1. The logo. The top bar draws a placeholder glyph ("●<" in text). Use V-NOC's real mark: the three-node "share" icon from the
+   extension, ../vnoc/extension/media/vnoc.svg (one path, viewBox 0 0 256 256, fill currentColor). Inline it as an SVG, 18 px,
+   coloured var(--brand), vertically centred with the "V-NOC" word, aria-hidden (the link keeps its aria-label). It is the same mark
+   the replica's activity bar shows, so check they match.
+   The site favicon (public/favicon.svg) is still Astro's default: replace it with the same mark in the brand green (#2fd27a), and
+   make sure it reads at 16 px on light and dark browser tabs. Also give the site an apple-touch-icon (180 × 180 PNG) made from
+   ../vnoc/extension/media/icon.png.
+2. The Install button. In the 56 px bar it is a full-size 40 px button (the hero's size), which looks heavy and crowds the bar's
+   edges, and the nav already has an "Install" link right beside it. Make it a compact bar button: 32 px tall, 14 px text, 12 px side
+   padding, radius 6, same green. Remove the nav's "Install" text link (the button is the bar's Install). Keep the button's target
+   /install. On phones (≤ 640) the button stays, at the same compact size.
+
+Verify: screenshots of the top bar at 1440 and 390, dark and light, at rest and scrolled (out/f1/), opened; the favicon rendered at
+16 and 32 px on a light and a dark background (out/f1/favicon.png), opened; the logo next to the replica's activity-bar icon (one
+crop), opened; the a11y tree of the top bar (link names). No layout shift (CLS at 1440 and 390 unchanged).
+
+Open every image you cite after your last code edit, and list them; re-render anything older. Run yarn vitest run, astro check
+and astro build at the end and give their last lines. Report back: each check pass / fail with evidence, files changed. Do not
+commit.
+```
+
+---
+
+## P-E9b · Backdrop: visible, with sliders (after review)
+
+```
+Continue on /lab/backdrop in /Users/yared/Documents/Programing/rust/vnoc-landing. E9 was reviewed: it works, but at normal viewing
+it still reads as blank, which is what the user asked to change. Read plan/scroll-story-2/08-backdrop.md §6 (accepted proposals and
+the changes). Then:
+
+1. L1 stronger: rails and joins at 100 % of --border in dark as in light; the + marks at --text-faint 35 %.
+2. Move the dot grid to the side margins: outside each rail, full page height, 24 px dots as the replica canvas draws them,
+   masked to fade toward the rail; remove the hero's in-band dots. Nothing may reach text (re-run the text check).
+3. The glow at 12 %.
+4. With ?debug: a small fixed panel with sliders for rail opacity, dot opacity, glow strength and signal interval (s), the current
+   values printed, changing CSS variables live (no reload). Without ?debug, no panel and no cost.
+
+Verify:
+- out/e9b/: hero, circle G5 and G14, join circle → real, install; at 1440 and 1280, dark; hero and install in light; phone 390;
+  all opened. Also a pixel measure: how many levels above --bg the rails, the dots and the glow's brightest pixel are.
+- the text check (0 pixels under text, all 7 configurations); CLS 1440 / 390; weight added (budget 4 KB gz); 3 cold scrolls of
+  level c on the built site (04 §10).
+- the debug panel: one screenshot with it open, opened.
+
+Open every image you cite after your last code edit, and list them; re-render anything older. Run yarn vitest run, astro check
+and astro build at the end and give their last lines. Report back: each check pass / fail with evidence, any proposed change to
+plan/scroll-story-2/08-backdrop.md (don't edit the plan), files changed. Do not commit.
+```
+
+---
+
+## P-F1b · One mark everywhere (after review)
+
+```
+In /Users/yared/Documents/Programing/rust/vnoc-landing, F1 (top bar logo, compact Install, favicon) passed review. Two follow-ups:
+
+1. The replica's activity-bar icon (src/components/replica/Window.astro, the 'glyph' r-act, and anywhere the circle draws the same
+   icon) is a hand-drawn approximation. In real VS Code that slot shows the extension's view-container icon, which is
+   ../vnoc/extension/media/vnoc.svg (package.json viewsContainers → "icon": "media/vnoc.svg"). Use that exact path, at the size the
+   activity bar draws its icons (24 px box, as now), coloured by the existing .on / off rules.
+2. The apple-touch-icon: iOS fills transparency with black. Flatten it onto the site's dark background #121417, with the mark at
+   about 70 % of the square, centred (180 × 180).
+
+Verify: out/f1b/logo-vs-activity.png (now the same shape), opened; frames G1, G5, G14, G20 of the home page (out/f1b), opened, and
+the home vs /lab/circle inset-window comparison (both pages change together, so it stays 0 apart from §19's G10/G11);
+public/apple-touch-icon.png opened. Run yarn vitest run, astro check and astro build at the end and give their last lines. Report
+back: pass / fail with evidence, files changed. Do not commit.
+```
+
+---
+
+## P-E9c · Level d: neon grid (and the glow edge)
+
+```
+Continue on /lab/backdrop in /Users/yared/Documents/Programing/rust/vnoc-landing. E9b passed review. The user asked for one more
+option: a grid with neon lights moving. Read plan/scroll-story-2/08-backdrop.md §7 and §8. Then:
+
+0. §7's defect: the glow's clipped edge is hard (a vertical edge at x ≈ 493 at G5, and its top edge): fade it with a mask
+   gradient over the last ≈ 48 px. Applies to level c and d.
+1. Level d (?v=d), as §8 says: the fixed grid layer with its vignette; the neon lights routed along the grid with turns, seeded,
+   at most 5, transform only, bloom static; paused while the circle is pinned, off screen, or the tab hidden; light mode, reduced
+   motion and phone rules.
+2. The neon paths never cross a text box in view (pick paths against the boxes); the grid is the one exception to the "nothing
+   under text" rule, so measure contrast instead.
+3. Sliders in the ?debug panel for d: grid opacity, cell size, number of lights, light speed.
+
+Verify:
+- out/e9c/: level d at the hero, the circle at G5 and G14, join circle → real, install; 1440 dark, 1440 light, 390; all opened.
+  Also level c at G5 to show the faded glow edge, opened.
+- a 16-frame strip of the neon over 3 s (out/e9c/neon-strip.png), opened: lights travel and turn at intersections.
+- contrast: every text element's contrast ratio with level d vs without (min, and the largest drop in %); neon paths crossing
+  text boxes: 0 over a full scroll at 1440 and 390.
+- 3 cold scrolls of level d on the built site (04 §10's frame criterion); render(p) p99; weight added for d (report it; budget
+  6 KB gz for d); CLS 1440 / 390; running animations while pinned at G7 and G14: 0.
+
+Open every image you cite after your last code edit, and list them; re-render anything older. Run yarn vitest run, astro check
+and astro build at the end and give their last lines. Report back: each check pass / fail with evidence, any proposed change to
+plan/scroll-story-2/08-backdrop.md (don't edit the plan), files changed. Do not commit.
+```

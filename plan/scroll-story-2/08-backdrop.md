@@ -62,3 +62,68 @@ Build it on **/lab/backdrop** (noindex): a copy of the home page with the backdr
 
 You scroll the three in Chrome (and Safari), pick one (or ask for a mix), and it goes on the home page as T5.
 My recommendation is **`c`** if the glow reads as light and not as fog; otherwise **`b`**.
+
+## 6. After E9 (review of 2026-12-15): it works, but it's too faint to replace "blank"
+
+Opened: out/e9/hero-c.png, circle-G5.png, circle-G14.png, join-circle-story.png, join-install.png. The rails, joins, `+` marks and a
+join signal are there, and nothing passes under text (0 pixels in 7 configurations). But at 60 % of `--border` the lines are 10 – 14
+levels above the background: at normal viewing they read as blank, which is what you asked to change. The glow at G5 / G14 can't be
+seen at all, and the hero dot grid is hidden behind the window.
+
+Accepted (Sonnet's proposals):
+- Phone rails at 8 px from the edges (text starts at 16). At ≥ 1216 the rails sit on `.wrap`'s outer edge.
+- The glow is the window's own box with a blurred shadow (clipped before the caption and the rail), not a radial 60 % of the window.
+- Joins hang 56 px below each section's top, in the gap above the heading.
+- Signals are removed, not frozen, while any part of the circle is pinned.
+- Weight budget 4 KB gzipped (was 3). `:has()` and `overflow-x: clip` are fine (Safari ≥ 16); without `:has()` the joins just
+  don't draw.
+- Hero rail signals are visible only above the hero window: fine.
+
+Changed:
+- **Stronger L1:** rails and joins at 100 % `--border` in dark too; `+` marks one step brighter (`--text-faint` at 35 %).
+- **The dot grid moves to the side margins**: the strip outside each rail (beyond `.wrap`), full page height, the canvas's 24 px
+  dots, fading toward the rail (mask). It is empty space today, and it's where dev-tool sites put their texture; it never reaches
+  text. Below 1300 px wide the margins are thin and it fades out by itself. The hero's in-band dots go.
+- **The glow at 12 %** (was 6 %), so it can be seen; you judge it.
+- **A strength knob for you:** with `?debug`, sliders for rail opacity, dot opacity, glow strength and signal interval, with the
+  values shown, so you can tune by eye and send the numbers back.
+
+## 7. After E9b (review of 2026-12-15): visible now; your turn to tune
+
+Opened: out/e9b/join-install.png, circle-G5.png, debug-panel.png. The rails, joins, `+` marks and the margin dots read at normal
+viewing; the glow shows as a blue haze around the window at G5. Text check 0 in all 7 configurations; CLS 0.0001 / 0.0000; weight
+3.64 KB gz; cold scrolls within 04 §10 (one 33 ms frame at p 0.3142, run 2).
+
+One defect, for T5: **the glow has a hard vertical edge** where it is clipped before the caption (x ≈ 493 at G5) and a visible top
+edge, so it reads as a lighter rectangle. Fade the clip (a mask gradient over the last ≈ 48 px) instead of cutting it.
+
+Next: you open `/lab/backdrop?v=c&debug`, scroll, tune the four sliders (rail opacity, dot opacity, glow strength, signal
+interval), and send the values (or pick level a / b). Those become the defaults in T5, which puts `<Backdrop />` on the home page.
+
+## 8. Level d: the neon grid (asked 2026-12-15)
+
+You asked for one more option: a grid with neon lights moving. It is a fourth level, `?v=d`, next to a / b / c, so you can compare.
+
+- **The grid:** square cells, 48 px, 1 px lines, over the whole page, in a **fixed layer** (`position: fixed`, the viewport's
+  size, behind `main`): the content scrolls over a still grid, so the layer is never taller than the screen. A vignette mask fades
+  it toward the top bar and the bottom edge, and it fades out behind the replica window (the window is opaque anyway).
+- **The neon:** short lights (a 2 px line with a 40 px bright head and a fading tail, plus a soft bloom made once with a static
+  blur, never an animated one) that run along the grid lines and **turn at intersections**: a path of 3 – 6 straight runs, picked
+  from a fixed seed, like a call routed through a circuit. Colours `--brand` (green) and `--edge-call` (blue); at most 5 at once;
+  each run `transform` only. They stop while the circle is pinned (the story is the motion there) and when off screen / tab hidden.
+- **Text:** a grid can't avoid text the way rails do, so the rule changes for level d only: the grid stays under 8 levels above
+  `--bg`, and every text element keeps its contrast ratio (measured on the rendered page, ≥ 4.5 and within 3 % of today's). The
+  neon lights avoid text: a path never crosses a text box (checked when the path is picked, against the boxes in view).
+- **Light mode:** the grid in `--border`; the neon at 60 %, no bloom.
+- **Reduced motion:** the grid, no neon. **Phones:** a 32 px grid, at most 2 lights, none while scrolling fast.
+- Level d keeps the rails, joins and glow of level c (so d = c + the grid + the neon), and replaces the rail signals with the neon.
+- **Sliders** (`?debug`) for d: grid opacity, cell size, number of lights, light speed.
+
+Also in this round, from §7: fade the glow's clipped edge.
+
+## 9. Carry into T5 (from F1b, 2026-12-15)
+
+The home vs `/lab/circle` window comparison is no longer 0: 14 – 904 px in every G frame, and the same with the old icon restored,
+so F1b didn't cause it. Something since T4 (F1's top bar, or E9's hook in circle.ts) shifts one page against the other. T5 touches
+the home page anyway: trace it there first and bring the comparison back to 0 (apart from §19's G10 / G11) before adding the
+backdrop.

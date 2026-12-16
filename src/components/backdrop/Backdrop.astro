@@ -1,0 +1,162 @@
+---
+// The backdrop (plan/scroll-story-2/08-backdrop.md): rails, joins and a hero dot grid (L1, CSS only), signals (L2) and a glow (L3, ./backdrop.ts).
+// One line on a page: <Backdrop /> as the first child of <main> (the page's slot content). Sections the joins hang on: .story-top, .story, .block
+// (direct children of main); the hero's window is `.hero .wide`; the circle is #circle. `level` is a | b | c | d (d = c + the fixed grid + the neon lights,
+// 08 §8); `query` lets ?v= override it (the lab page).
+interface Props { level?: 'a' | 'b' | 'c' | 'd'; query?: boolean }
+const { level = 'c', query = false } = Astro.props;
+---
+<div class="bd" aria-hidden="true"><i class="dg l"></i><i class="dg r"></i><i class="gr"></i></div>
+<script is:inline define:vars={{ level, query }}>
+  (function () {
+    var m = query && /[?&]v=([abcd])\b/.exec(location.search);
+    document.documentElement.dataset.bd = m ? m[1] : level;
+  })();
+</script>
+<script>
+  import './backdrop';
+</script>
+
+<style is:global>
+  :root {
+    --bd-rail: 1; /* rails and joins: this share of --border (the ?debug panel changes it) */
+    --bd-line: color-mix(in srgb, var(--border) calc(var(--bd-rail) * 100%), transparent);
+    --bd-mark: color-mix(in srgb, var(--text-faint) 35%, transparent);
+    --bd-dot: 0.07; /* the side-margin dots, as the replica canvas draws them (white 7 %) */
+    --bd-dotc: 255 255 255;
+    --bd-int: 9; /* mean seconds between two signal runs on a rail */
+    --bd-sig-a: var(--edge-call);
+    --bd-sig-b: var(--brand);
+    --bd-in: 8px; /* a rail's distance from the viewport edge when the page has no side margin (the wrap's padding is 16 – 32) */
+    --bd-glow: 0.12;
+  }
+  :root[data-theme='light'] { --bd-dotc: 0 0 0; }
+
+  /* L1. One layer under main's content: two rails at the wrap's outer edges (1200 max). Out of flow, so CLS is untouched. */
+  main:has(> .bd) { position: relative; isolation: isolate; overflow-x: clip; }
+  .bd { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+  .bd::before, .bd::after {
+    content: ''; position: absolute; top: 0; bottom: 0; width: 1px; background: var(--bd-line);
+  }
+  .bd::before { left: var(--bd-in); }
+  .bd::after { right: var(--bd-in); }
+  @media (min-width: 1216px) {
+    :root { --bd-in: 0px; }
+    .bd::before { left: calc((100% - 1200px) / 2); }
+    .bd::after { right: calc((100% - 1200px) / 2); }
+  }
+
+  /* The joins: a line from rail to rail, 48 px past each rail fading out, a + where it crosses a rail. It hangs on the top of a section, in the
+     middle of the gap above that section's heading, so it never meets a text box. The host's box is the wrap, so its edges are the rails. */
+  main:has(> .bd) > :is(.story-top, .story, .block) { position: relative; }
+  main:has(> .bd) > :is(.story-top, .story, .block)::before,
+  main:has(> .bd) > :is(.story-top, .story, .block)::after { content: ''; position: absolute; pointer-events: none; }
+  main:has(> .bd) > :is(.story-top, .story, .block)::before {
+    top: 56px; height: 1px; left: calc(var(--bd-in) - 48px); right: calc(var(--bd-in) - 48px);
+    background: linear-gradient(90deg, transparent, var(--bd-line) 48px, var(--bd-line) calc(100% - 48px), transparent);
+  }
+  main:has(> .bd) > :is(.story-top, .story, .block)::after {
+    top: 52px; height: 9px; left: calc(var(--bd-in) - 5px); right: calc(var(--bd-in) - 5px);
+    background:
+      linear-gradient(var(--bd-mark), var(--bd-mark)) 1px 4px / 9px 1px no-repeat,
+      linear-gradient(var(--bd-mark), var(--bd-mark)) 5px 0 / 1px 9px no-repeat,
+      linear-gradient(var(--bd-mark), var(--bd-mark)) right 1px top 4px / 9px 1px no-repeat,
+      linear-gradient(var(--bd-mark), var(--bd-mark)) right 5px top 0 / 1px 9px no-repeat;
+  }
+
+  /* The dot grid: the replica canvas's dots (24 px) in the margins outside each rail, full page height, fading toward the rail. Never inside the wrap. */
+  .bd i.dg { position: absolute; top: 0; bottom: 0; width: var(--bd-in); background: radial-gradient(circle, rgb(var(--bd-dotc) / var(--bd-dot)) 1px, transparent 1.3px) 0 0 / 24px 24px; }
+  .bd i.dg.l { left: 0; mask-image: linear-gradient(90deg, #000, transparent); }
+  .bd i.dg.r { right: 0; mask-image: linear-gradient(270deg, #000, transparent); }
+  @media (min-width: 1216px) { .bd i.dg { width: calc((100% - 1200px) / 2); } }
+  .hero .wide { position: relative; }
+
+  /* L3's hero half: static light behind the window (dark only, level c): the window's own box with a blurred shadow, 6 % at the edge. The clip keeps it
+     off the text above (40 px of the 56 px gap) and below. */
+  :root:is([data-bd='c'], [data-bd='d']):not([data-theme='light']) main:has(> .bd) .hero .wide::after {
+    content: ''; position: absolute; z-index: -1; pointer-events: none; inset: 0 16px; border-radius: 10px;
+    box-shadow: 0 0 80px 0 rgb(55 148 255 / calc(var(--bd-glow) * 2)); --bl: 24px; --br: 24px; --bt: 40px; --bb: 56px;
+  }
+  @media (min-width: 640px) { :root:is([data-bd='c'], [data-bd='d']) main:has(> .bd) .hero .wide::after { inset: 0 24px; } }
+  @media (min-width: 1024px) { :root:is([data-bd='c'], [data-bd='d']) main:has(> .bd) .hero .wide::after { inset: 0 32px; } }
+
+  /* The glow's clip fades out instead of cutting (08 §7): the box-shadow is clipped to the window's box grown by --bl / --br / --bt / --bb, and a mask over
+     that grown box (no-clip, so it can reach past the element's own box) ramps from 0 at the clip edge to 1 over the last 48 px (or all of it if shorter). */
+  :root:is([data-bd='c'], [data-bd='d']) main:has(> .bd) .hero .wide::after, .bd-gl {
+    --fl: min(48px, var(--bl)); --fr: min(48px, var(--br)); --ft: min(48px, var(--bt)); --fb: min(48px, var(--bb));
+    mask-image:
+      linear-gradient(90deg, transparent, rgb(0 0 0 / 0.4) calc(var(--fl) * 0.5), #000 var(--fl), #000 calc(100% - var(--fr)), rgb(0 0 0 / 0.4) calc(100% - var(--fr) * 0.5), transparent),
+      linear-gradient(180deg, transparent, rgb(0 0 0 / 0.4) calc(var(--ft) * 0.5), #000 var(--ft), #000 calc(100% - var(--fb)), rgb(0 0 0 / 0.4) calc(100% - var(--fb) * 0.5), transparent);
+    mask-size: calc(100% + var(--bl) + var(--br)) calc(100% + var(--bt) + var(--bb));
+    mask-position: calc(var(--bl) * -1) calc(var(--bt) * -1);
+    mask-repeat: no-repeat; mask-clip: no-clip; mask-composite: intersect;
+  }
+
+  /* L2: a signal on a rail (a 1 × 64 dash running down a 480 px track whose ends fade) or on a join (the dash runs from one + to the other). */
+  .bd-trk {
+    position: absolute; width: 1px; height: 480px; overflow: hidden; --ps: running;
+    mask-image: linear-gradient(transparent, #000 20%, #000 80%, transparent);
+  }
+  .bd-trk.l { left: var(--bd-in); }
+  .bd-trk.r { right: var(--bd-in); }
+  @media (min-width: 1216px) {
+    .bd-trk.l { left: calc((100% - 1200px) / 2); }
+    .bd-trk.r { right: calc((100% - 1200px) / 2); }
+  }
+  .bd-trk::after, .bd-j::after { content: ''; position: absolute; left: 0; top: 0; }
+  .bd-trk::after { width: 1px; height: 64px; background: linear-gradient(to bottom, transparent, var(--c, var(--bd-sig-a))); transform: translateY(-64px); }
+  .bd-trk.run::after { animation: bd-down 2.4s cubic-bezier(0.37, 0, 0.63, 1) both; animation-play-state: var(--ps); }
+  .bd-j { position: absolute; top: 56px; height: 1px; left: var(--bd-in); right: var(--bd-in); overflow: hidden; pointer-events: none; --ps: running; }
+  .bd-j::after { width: 100%; height: 1px; background: linear-gradient(90deg, transparent, var(--c, var(--bd-sig-a)) 64px, transparent 64px); transform: translateX(-64px); animation: bd-across 2.4s cubic-bezier(0.37, 0, 0.63, 1) both; animation-play-state: var(--ps); }
+  .bd-trk.grn, .bd-j.grn { --c: var(--bd-sig-b); }
+  :root[data-theme='light'] .bd-trk::after, :root[data-theme='light'] .bd-j::after { opacity: 0.7; }
+  @keyframes bd-down { to { transform: translateY(480px); } }
+  @keyframes bd-across { from { transform: translateX(-64px); } to { transform: translateX(100%); } }
+
+  /* L3 in the circle: a sticky sheet the size of the stage, under it, with two glows (blue, green) whose opacities render(p) writes. Each is the window's
+     box with a blurred shadow; the clip stops it short of the caption and the chapter rail (at most 28 px left, 24 right, 64 above and below, set by backdrop.ts). */
+  .bd-gs { position: sticky; top: var(--topbar-h); height: calc(100vh - var(--topbar-h)); margin-bottom: calc(var(--topbar-h) - 100vh); pointer-events: none; }
+  .bd-gl {
+    position: absolute; left: var(--gx); top: var(--gy); width: var(--gw); height: var(--gh); opacity: 0; border-radius: 10px;
+  }
+  .bd-gl.blu { box-shadow: 0 0 80px 0 rgb(55 148 255 / calc(var(--bd-glow) * 2)); }
+  .bd-gl.grn { box-shadow: 0 0 80px 0 rgb(47 210 122 / calc(var(--bd-glow) * 2)); }
+  :root[data-theme='light'] .bd-gs { display: none; }
+
+  /* Level d (08 §8). The grid: one fixed layer the size of the screen under the top bar (content scrolls over a still grid), square cells, 1 px lines,
+     a vignette (soft at the top, bottom and sides). Dark: white at --bd-grid (≤ 8 levels over --bg); light: --border. Without data-bd='d' (or without JS) it is not drawn. */
+  :root { --bd-grid: 0.025; --bd-cell: 48; --bd-gc: rgb(255 255 255 / var(--bd-grid)); --bd-speed: 220; --bd-lights: 5; }
+  :root[data-theme='light'] { --bd-gc: color-mix(in srgb, var(--border) calc(var(--bd-grid) * 1200%), transparent); }
+  @media (max-width: 767px) { :root { --bd-cell: 32; } }
+  .bd .gr { display: none; }
+  :root[data-bd='d'] .bd .gr {
+    display: block; position: fixed; left: 0; right: 0; top: var(--topbar-h); bottom: 0; pointer-events: none; --ps: running;
+    background:
+      linear-gradient(var(--bd-gc) 1px, transparent 1px) 0 0 / calc(var(--bd-cell) * 1px) calc(var(--bd-cell) * 1px),
+      linear-gradient(90deg, var(--bd-gc) 1px, transparent 1px) 0 0 / calc(var(--bd-cell) * 1px) calc(var(--bd-cell) * 1px);
+    mask-image: linear-gradient(180deg, transparent, #000 18%, #000 74%, transparent), linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+    mask-composite: intersect;
+  }
+  /* The footer is solid (08 §3): main's layer would otherwise paint the fixed grid over it. */
+  body:has(main > .bd) .foot { position: relative; background: var(--bg); }
+
+  /* The neon: each run of a light's path is a clip box one grid line long (2 px thick) with a dash inside that slides along it (transform only). The head is
+     a 40 px bright end with a small bloom (a static box-shadow: painted once, moved by the compositor); the tail is 80 px fading out. */
+  .bd-r { position: absolute; --c: var(--bd-sig-a); pointer-events: none; transition: opacity 0.25s; }
+  .bd-r.g { --c: var(--bd-sig-b); }
+  .bd-r.x { opacity: 0 !important; }
+  .bd-r.h { height: 2px; clip-path: inset(-12px 0); --g: 90deg; --k: bd-nh; }
+  .bd-r.v { width: 2px; clip-path: inset(0 -12px); --g: 180deg; --k: bd-nv; }
+  .bd-r.h.rv { transform: scaleX(-1); } /* a run against the grain is the same run in a mirrored box */
+  .bd-r.v.rv { transform: scaleY(-1); }
+  .bd-d { position: absolute; left: 0; top: 0; background: linear-gradient(var(--g), transparent, color-mix(in srgb, var(--c) 30%, transparent) 66%, var(--c)); animation: var(--k) 1s linear both; animation-play-state: var(--ps); }
+  .bd-r.h .bd-d { width: 120px; height: 2px; }
+  .bd-r.v .bd-d { width: 2px; height: 120px; }
+  .bd-d::after { content: ''; position: absolute; right: -3px; bottom: -3px; width: 6px; height: 6px; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px 3px color-mix(in srgb, var(--c) 55%, transparent); }
+  .bd-r.h .bd-d::after { top: -2px; bottom: auto; }
+  .bd-r.v .bd-d::after { left: -2px; right: auto; }
+  :root[data-theme='light'] .bd-r { opacity: 0.6; }
+  :root[data-theme='light'] .bd-d::after { display: none; }
+  @keyframes bd-nh { from { transform: translateX(var(--a)); } to { transform: translateX(var(--b)); } }
+  @keyframes bd-nv { from { transform: translateY(var(--a)); } to { transform: translateY(var(--b)); } }
+</style>

@@ -770,6 +770,7 @@ function init() {
     mark('chrome+captions');
     const rail = RAIL_OF[chapterAt(p).i];
     railOn.forEach((r, i) => r.set(i === rail));
+    (window as any).__bd?.(p); // the backdrop's glow (08 §2, L3): one opacity pair; absent on a page without it
   }
 
   // ---- progress ---------------------------------------------------------------------------------------------------------------
