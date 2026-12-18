@@ -44,6 +44,13 @@
   -webkit-font-smoothing: antialiased;
   text-align: left;
 }
+/* Phone variant (a window with wSm/hSm): below 768px drop the activity bar, tree and docs panel and show the canvas at its own
+   design width, so the text stays readable instead of shrinking the whole IDE to a quarter. */
+@media (max-width: 767px) {
+  .r-frame.has-sm { aspect-ratio: var(--ar-sm) !important; --w: var(--w-sm) !important; }
+  .r-frame.has-sm .r-win { width: var(--w-sm) !important; height: var(--h-sm) !important; }
+  .r-frame.has-sm .r-activity, .r-frame.has-sm .r-side, .r-frame.has-sm .r-panel { display: none; }
+}
 .r-caption { margin-top: 12px; font-size: 0.8125rem; color: var(--text-faint); }
 
 /* chrome */

@@ -6,6 +6,9 @@ import '../../styles/replica.css';
 interface Props {
   w: number;
   h: number;
+  /** Phone variant: below 768px only the canvas is shown, drawn at wSm × hSm (see .has-sm in replica.css). */
+  wSm?: number;
+  hSm?: number;
   crumbs?: string[];
   title?: string;
   active?: 'structure' | 'search' | 'tours';
@@ -14,10 +17,17 @@ interface Props {
   'aria-hidden'?: 'true' | 'false';
   inert?: boolean;
 }
-const { w, h, crumbs = [], title, active = 'structure', label, class: cls, 'aria-hidden': ariaHidden, inert } = Astro.props;
+const { w, h, wSm, hSm, crumbs = [], title, active = 'structure', label, class: cls, 'aria-hidden': ariaHidden, inert } = Astro.props;
 ---
 <figure class:list={['r-fit', cls]} aria-hidden={ariaHidden} inert={inert}>
-  <div class="r-frame" data-fit data-w={w} style={`aspect-ratio:${w}/${h};--w:${w}px`}>
+  <div
+    class:list={['r-frame', { 'has-sm': wSm && hSm }]}
+    data-fit
+    data-w={w}
+    data-w-sm={wSm}
+    data-h-sm={hSm}
+    style={`aspect-ratio:${w}/${h};--w:${w}px` + (wSm && hSm ? `;--w-sm:${wSm}px;--h-sm:${hSm}px;--ar-sm:${wSm}/${hSm}` : '')}
+  >
     <div class="r-win" style={`width:${w}px;height:${h}px`}>
       <div class="r-titlebar">
         <span class="r-dots" aria-hidden="true"><i></i><i></i><i></i></span>

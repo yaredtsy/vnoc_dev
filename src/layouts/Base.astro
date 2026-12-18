@@ -28,11 +28,24 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
     <meta name="twitter:card" content="summary" />
     <script is:inline>
       (function () {
+        document.documentElement.classList.add('js');
         var t;
         try { t = localStorage.getItem('theme'); } catch (e) {}
         if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
         document.documentElement.dataset.theme = t;
       })();
+    </script>
+    <script is:inline>
+      // Scale each replica window (drawn at a fixed width) to its frame, before first paint and on every resize.
+      // A frame with data-w-sm is drawn at that width below 768px. window.vnocFit() is also called right after the hero
+      // (index.astro), so a paint in the middle of parsing never shows the window unscaled.
+      window.vnocFit = function () {
+        var phone = matchMedia('(max-width: 767px)');
+        document.querySelectorAll('[data-fit]').forEach(function (el) {
+          var small = phone.matches && el.hasAttribute('data-w-sm');
+          el.style.setProperty('--s', String(el.clientWidth / Number(small ? el.dataset.wSm : el.dataset.w)));
+        });
+      };
     </script>
     <slot name="head" />
   </head>
@@ -42,15 +55,14 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
     <main id="main"><slot /></main>
     <Footer />
     <script is:inline>
-      // Scale each replica window (drawn at a fixed width) to its frame, before first paint and on every resize.
       (function () {
-        var frames = document.querySelectorAll('[data-fit]');
-        function fit(el) { el.style.setProperty('--s', String(el.clientWidth / Number(el.dataset.w))); }
-        frames.forEach(fit);
+        window.vnocFit();
+        var els = document.querySelectorAll('[data-fit]');
         if ('ResizeObserver' in window) {
-          var ro = new ResizeObserver(function (entries) { entries.forEach(function (e) { fit(e.target); }); });
-          frames.forEach(function (el) { ro.observe(el); });
+          var ro = new ResizeObserver(window.vnocFit);
+          els.forEach(function (el) { ro.observe(el); });
         }
+        matchMedia('(max-width: 767px)').addEventListener('change', window.vnocFit);
       })();
     </script>
   </body>

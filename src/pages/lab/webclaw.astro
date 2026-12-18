@@ -1,0 +1,390 @@
+---
+// Lab page: the home page in the style of webclaw.io, in green. See plan/lab-webclaw-style.md. Standalone (not Base.astro), noindex.
+import '../../styles/lab-webclaw.css';
+import HeroReplica from '../../components/replica/Hero.astro';
+import StoryStep from '../../components/StoryStep.astro';
+import Circle from '../../components/circle/Circle.astro';
+import FoldGate from '../../components/fold/FoldGate.astro';
+import { PI } from '../../demo/pi';
+import { VERSION, GITHUB, MARKETPLACE, OPEN_VSX, INSTALL_SCRIPT, RELEASES } from '../../site';
+
+// Headline with the word-by-word reveal. Parts: [text, accent?]. Plain strings; no user input.
+const hl = (parts: [string, boolean?][], extra = '') => {
+  let i = 0;
+  return parts
+    .map(([t, a]) => {
+      const words = t.split(' ').map((w) => `<span class="w"><i style="--i:${i++}">${w}</i></span>`).join(' ');
+      return a ? `<span class="ac ${extra}">${words}</span>` : words;
+    })
+    .join(' ');
+};
+const languages = [
+  { name: 'Python', ok: true },
+  { name: 'TypeScript', ok: true },
+  { name: 'JavaScript', ok: true },
+  { name: 'Bend', ok: true },
+  { name: 'Rust', ok: false },
+];
+const marquee = ['Python', 'TypeScript', 'JavaScript', 'Bend', 'Rust (next)', 'VS Code', 'Cursor', 'Windsurf', 'VSCodium', 'Claude Code', 'Codex', 'pi'];
+const stats = [
+  ['4', 'languages'],
+  ['3', 'editors'],
+  ['1', 'CLI: vnoc'],
+  ['Apache-2.0', 'license'],
+];
+const cards = [
+  { t: 'A graph, not a file tree', b: 'Folders, files, classes and functions, drawn as cards you can open one level at a time.', i: '<circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M7 6h10M6.5 7.5l4.5 9M17.5 7.5l-4.5 9"/>' },
+  { t: 'Show calls', b: 'Pick a function and see what it calls, with the line of each call. Follow one to its own file.', i: '<path d="M4 12h12M12 6l6 6-6 6"/><path d="M4 5v14"/>' },
+  { t: 'Notes survive renames', b: 'Write a note on a function. Rename the function and the note stays attached.', i: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>' },
+  { t: 'Search by name, note or traceback', b: 'A few letters, a word in a note, or a pasted <code>file:line</code>. The canvas dims every card that is not a hit.', i: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>' },
+  { t: 'Agents read the same map', b: 'The <code>vnoc</code> command prints a node, its notes and its code, so your coding agent reads what you wrote first.', i: '<path d="M4 6l5 6-5 6"/><path d="M12 18h8"/>' },
+  { t: 'One driver per language', b: 'Each language is one driver program, so adding one does not touch the rest.', i: '<rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><path d="M13 16.5h7M16.5 13v7"/>' },
+];
+const before = [
+  'Rebuild the call tree in your head every time you open a function.',
+  'Notes in comments that no one finds after a rename.',
+  'Search that only knows file names and text.',
+  'An agent that changes a function without reading why it exists.',
+  'A new tool to learn for every language.',
+];
+const after = [
+  'See folders, files, classes and functions as a graph.',
+  'Press Show Calls and see what each function calls.',
+  'Notes stay attached through renames.',
+  'Find it by name, note or traceback.',
+  'Your agent runs vnoc show and reads your notes first.',
+];
+---
+<!doctype html>
+<html lang="en" class="wl" data-theme="dark" data-accent="fern">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Lab: webclaw style</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet" />
+    <script is:inline>
+      (function () {
+        var d = document.documentElement;
+        d.classList.add('js');
+        var t, a;
+        try { t = localStorage.getItem('wl-theme'); a = localStorage.getItem('wl-accent'); } catch (e) {}
+        if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        if (t === 'light') d.classList.add('wl-light');
+        d.dataset.theme = t;
+        if (a && /^(fern|sage|phosphor|current)$/.test(a)) d.dataset.accent = a;
+      })();
+      // Same as Base.astro: scale each replica window to its frame.
+      window.vnocFit = function () {
+        var phone = matchMedia('(max-width: 767px)');
+        document.querySelectorAll('[data-fit]').forEach(function (el) {
+          var small = phone.matches && el.hasAttribute('data-w-sm');
+          el.style.setProperty('--s', String(el.clientWidth / Number(small ? el.dataset.wSm : el.dataset.w)));
+        });
+      };
+    </script>
+    <FoldGate />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="nav">
+      <div class="col">
+        <a class="logo" href="#top">V-NOC</a>
+        <nav class="links" aria-label="Main">
+          <a href="/docs">Docs</a>
+          <a href="#install">Install</a>
+          <a href={GITHUB} rel="noopener">GitHub</a>
+        </nav>
+        <div class="right">
+          <button class="btn icon-btn" id="wl-theme" type="button" aria-label="Toggle light and dark">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          </button>
+          <a class="btn pri sm" href="#install">Install</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="box hero" id="top">
+        <div class="field field-hero" aria-hidden="true"><canvas data-field="hero"></canvas></div>
+        <div class="in">
+          <a class="pill" href={`${GITHUB}/releases`} rel="noopener">Pre-release {VERSION}</a>
+          <h1 class="hd" set:html={hl([['Read code'], ['one function at a time.', true]])} />
+          <p class="lede">
+            V-NOC splits your project into folders, files, classes and functions, and shows what each one calls.
+            Notes stay attached through renames. Your coding agent reads the same map.
+          </p>
+          <ul class="bullets">
+            <li class="sq">Free and open source</li>
+            <li class="sq">Apache-2.0</li>
+            <li class="sq">Python · TypeScript · JavaScript · Bend</li>
+          </ul>
+          <div class="acts">
+            <a class="btn pri" href={MARKETPLACE} rel="noopener">Install for VS Code</a>
+            <a class="btn" href="#replica">See it work</a>
+          </div>
+          <div class="stats hero-box">
+            {stats.map(([n, l]) => <div><b>{n}</b><span class="sq">{l}</span></div>)}
+          </div>
+        </div>
+      </section>
+
+      <div class="hatch" aria-hidden="true"></div>
+      <section class="box" id="replica">
+        <div class="in rep-top"><span class="eyebrow">Live map</span><span>runLoop and what it calls, in pi</span></div>
+        <div class="in rep-body"><HeroReplica /></div>
+      </section>
+
+      <div class="hatch" aria-hidden="true"></div>
+      <section class="box" id="story">
+        <div class="in sec story-head">
+          <div class="head">
+            <span class="eyebrow rv">Walkthrough</span>
+            <h2 class="hd rv" set:html={hl([['One real file,'], ['step by step.', true]])} />
+            <p class="lede rv">
+              Everything below is drawn from one real file: <code>agent-loop.ts</code> from{' '}
+              <a href={PI.repo} rel="noopener">pi</a>, an open source coding agent.
+            </p>
+          </div>
+        </div>
+        <Circle />
+      </section>
+
+      <div class="hatch" aria-hidden="true"></div>
+      <section class="box" id="agents-box">
+        <div class="in sec step-in">
+          <StoryStep id="agents" action="vnoc show" heading="Your agent reads the notes first.">
+            <p>The <code>vnoc</code> command prints a node, its notes and its code. A skill tells Claude Code, Codex, Cursor, pi and others when to run it, so they read what you wrote before they change a function.</p>
+            <p>This is the real output, on pi.</p>
+          </StoryStep>
+        </div>
+      </section>
+
+      <div class="hatch" aria-hidden="true"></div>
+      <section class="box" id="search-box">
+        <div class="in sec step-in">
+          <StoryStep id="search" action="Search" heading="Find it by name, note or traceback.">
+            <p>A few letters of a name, a word in a note, a pasted <code>file:line</code>. Filters like <code>kind:fn</code> or <code>no:doc</code>. The canvas dims every card that is not a hit.</p>
+          </StoryStep>
+        </div>
+      </section>
+
+      <div class="hatch" aria-hidden="true"></div>
+      <section class="box" id="why">
+        <div class="in sec">
+          <div class="head">
+            <span class="eyebrow rv">Why V-NOC</span>
+            <h2 class="hd rv" set:html={hl([['Everything you need'], ['to read unfamiliar code', true]])} />
+          </div>
+          <div class="cards">
+            {cards.map((c, n) => (
+              <div class="card rv" style={`--d:${(n % 3) * 80}ms`}>
+                <svg viewBox="0 0 24 24" aria-hidden="true" set:html={c.i} />
+                <h3>{c.t}</h3>
+                <p set:html={c.b} />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <div class="hatch" aria-hidden="true"></div>
+      <section class="box" id="compare">
+        <div class="in sec">
+          <div class="head">
+            <span class="eyebrow rv">Before and after</span>
+            <h2 class="hd rv" set:html={hl([['Stop rebuilding'], ['the map in your head.', true]])} />
+          </div>
+          <div class="ba rv">
+            <div class="no"><h3>Without V-NOC</h3><ul>{before.map((t) => <li>{t}</li>)}</ul></div>
+            <div class="yes"><h3 class="ac">With V-NOC</h3><ul>{after.map((t) => <li>{t}</li>)}</ul></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="marq" aria-label="Languages and editors">
+        <div class="marq-in">
+          <ul>{marquee.map((m) => <li>{m}</li>)}</ul>
+          <ul aria-hidden="true">{marquee.map((m) => <li>{m}</li>)}</ul>
+        </div>
+      </div>
+
+      <div class="hatch" aria-hidden="true"></div>
+      <section class="box" id="install">
+        <div class="in sec">
+          <div class="install">
+            <span class="eyebrow rv">One line</span>
+            <h2 class="hd rv" set:html={hl([['Install it'], ['in one line.', true]])} />
+            <p class="lede rv">V-NOC is a pre-release: on the Marketplace page, choose Install Pre-Release Version.</p>
+            <div class="term rv">
+              <div class="term-bar"><span>the vnoc command alone</span><span>macOS, Linux, Windows</span></div>
+              <div class="term-row">
+                <code><span class="p">$</span><span id="wl-cmd">{INSTALL_SCRIPT}</span></code>
+                <button class="copy" id="wl-copy" type="button">Copy</button>
+              </div>
+            </div>
+            <div class="links2 rv">
+              <a class="btn" href={MARKETPLACE} rel="noopener">Visual Studio Marketplace</a>
+              <a class="btn" href={OPEN_VSX} rel="noopener">Open VSX</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="hatch" aria-hidden="true"></div>
+      <section class="box" id="status">
+        <div class="in sec">
+          <div class="head">
+            <span class="eyebrow rv">Where it stands</span>
+            <h2 class="hd rv" set:html={hl([['V-NOC is early.'], ['Used every day.', true]])} />
+          </div>
+          <div class="status rv">
+            <div>
+              <h3>Languages</h3>
+              <ul class="langs">
+                {languages.map((l) => <li><span>{l.name}</span><span>{l.ok ? 'Supported' : 'Next'}</span></li>)}
+              </ul>
+            </div>
+            <div>
+              <h3>Releases</h3>
+              <ol class="rel">
+                {RELEASES.map((r) => <li class:list={{ planned: r.planned }}><span class="v">{r.v}</span><span>{r.what}</span></li>)}
+              </ol>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="hatch" aria-hidden="true"></div>
+      <section class="box cta" id="start">
+        <div class="field field-cta" aria-hidden="true"><canvas data-field="cta"></canvas></div>
+        <div class="scrim" aria-hidden="true"></div>
+        <div class="in">
+          <span class="eyebrow rv">Get started</span>
+          <h2 class="hd rv" set:html={hl([['Open a function.'], ['See what it calls.', true]], 'shim')} />
+          <p class="lede rv">Click the V-NOC icon, click a function, and press Show Calls.</p>
+          <div class="acts rv">
+            <a class="btn pri" href={MARKETPLACE} rel="noopener">Install for VS Code</a>
+            <a class="btn" href={GITHUB} rel="noopener">View on GitHub</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div class="in">
+        <span>V-NOC {VERSION}</span>
+        <a href={GITHUB} rel="noopener">GitHub</a>
+        <a href={MARKETPLACE} rel="noopener">Marketplace</a>
+        <a href={OPEN_VSX} rel="noopener">Open VSX</a>
+        <span class="sp">Apache-2.0</span>
+      </div>
+    </footer>
+
+    <div class="sw" role="group" aria-label="Accent colour">
+      <button type="button" data-a="fern" style="--c:#53c67d"><i></i>fern</button>
+      <button type="button" data-a="sage" style="--c:#7fbf8e"><i></i>sage</button>
+      <button type="button" data-a="phosphor" style="--c:#8ad46a"><i></i>phosphor</button>
+      <button type="button" data-a="current" style="--c:#2fd27a"><i></i>current</button>
+    </div>
+
+    <script is:inline>
+      (function () {
+        var d = document.documentElement;
+        var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+        // Replica fit
+        window.vnocFit();
+        var els = document.querySelectorAll('[data-fit]');
+        if ('ResizeObserver' in window) { var ro = new ResizeObserver(window.vnocFit); els.forEach(function (el) { ro.observe(el); }); }
+        matchMedia('(max-width: 767px)').addEventListener('change', window.vnocFit);
+
+        // Accent + theme
+        var sw = document.querySelectorAll('.sw button');
+        function mark() { sw.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.a === d.dataset.accent)); }); }
+        sw.forEach(function (b) { b.addEventListener('click', function () { d.dataset.accent = b.dataset.a; store('wl-accent', b.dataset.a); mark(); draw(); }); });
+        mark();
+        document.getElementById('wl-theme').addEventListener('click', function () {
+          var light = d.classList.toggle('wl-light');
+          d.dataset.theme = light ? 'light' : 'dark';
+          store('wl-theme', d.dataset.theme);
+          draw();
+        });
+
+        // Copy
+        var cp = document.getElementById('wl-copy');
+        cp.addEventListener('click', function () {
+          var t = document.getElementById('wl-cmd').textContent;
+          var done = function () { cp.textContent = 'Copied'; setTimeout(function () { cp.textContent = 'Copy'; }, 1500); };
+          if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, function () {});
+        });
+
+        // Pixel fields: ~6px squares, 4px gaps, random base opacity, a subset pulses like wl-pixel-on.
+        var fields = [];
+        function rnd(a, b) { return a + Math.random() * (b - a); }
+        function build(f) {
+          var box = f.canvas.parentNode, w = box.clientWidth, h = box.clientHeight;
+          if (!w || !h) return;
+          var dpr = Math.min(window.devicePixelRatio || 1, 2);
+          f.canvas.width = w * dpr; f.canvas.height = h * dpr; f.dpr = dpr;
+          f.cols = Math.ceil(w / 10); f.rows = Math.ceil(h / 10);
+          var n = f.cols * f.rows;
+          f.base = new Float32Array(n); f.dur = new Float32Array(n); f.del = new Float32Array(n);
+          for (var i = 0; i < n; i++) {
+            f.base[i] = rnd(0.08, 0.3);
+            f.dur[i] = Math.random() < 0.18 ? rnd(2, 6) : 0;
+            f.del[i] = rnd(0, 6);
+          }
+        }
+        function paint(f, t) {
+          if (!f.cols) return;
+          var c = f.ctx, s = f.dpr;
+          c.setTransform(1, 0, 0, 1, 0, 0);
+          c.clearRect(0, 0, f.canvas.width, f.canvas.height);
+          c.fillStyle = getComputedStyle(d).getPropertyValue('--accent').trim() || '#53c67d';
+          c.setTransform(s, 0, 0, s, 0, 0);
+          for (var i = 0; i < f.base.length; i++) {
+            var o = f.base[i];
+            if (f.dur[i] && !reduce) {
+              var p = (((t - f.del[i]) / f.dur[i]) % 1 + 1) % 1;
+              o = p < 0.45 ? 0.22 + (1 - 0.22) * (p / 0.45) : 1 - (1 - 0.22) * ((p - 0.45) / 0.55);
+            }
+            c.globalAlpha = o;
+            c.fillRect((i % f.cols) * 10, Math.floor(i / f.cols) * 10, 6, 6);
+          }
+        }
+        function draw() { fields.forEach(function (f) { paint(f, performance.now() / 1000); }); }
+        document.querySelectorAll('canvas[data-field]').forEach(function (cv) {
+          var f = { canvas: cv, ctx: cv.getContext('2d'), visible: true };
+          fields.push(f); build(f);
+          if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { f.visible = e[0].isIntersecting; }).observe(cv);
+          if ('ResizeObserver' in window) new ResizeObserver(function () { build(f); paint(f, performance.now() / 1000); }).observe(cv.parentNode);
+        });
+        draw();
+        if (!reduce) {
+          var last = 0;
+          (function tick(ts) {
+            if (ts - last > 33) { last = ts; fields.forEach(function (f) { if (f.visible) paint(f, ts / 1000); }); }
+            requestAnimationFrame(tick);
+          })(0);
+        }
+
+        // Reveals
+        var hds = document.querySelectorAll('.hd'), rvs = document.querySelectorAll('.rv');
+        function show(el) { el.classList.add('go'); }
+        requestAnimationFrame(function () { d.classList.add('ready'); show(document.querySelector('.hero .hd')); });
+        if ('IntersectionObserver' in window) {
+          var io = new IntersectionObserver(function (es) {
+            es.forEach(function (e) { if (e.isIntersecting) { show(e.target); io.unobserve(e.target); } });
+          }, { threshold: 0.15 });
+          hds.forEach(function (el) { if (!el.closest('.hero')) io.observe(el); });
+          rvs.forEach(function (el) { io.observe(el); });
+        } else { hds.forEach(show); rvs.forEach(show); }
+      })();
+    </script>
+  </body>
+</html>

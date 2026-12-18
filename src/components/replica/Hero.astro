@@ -22,10 +22,10 @@ const curve = (x1: number, y1: number, x2: number, y2: number) => {
   return `M${x1} ${y1} C${m} ${y1} ${m} ${y2} ${x2} ${y2}`;
 };
 ---
-<Window w={W} h={H} crumbs={['agent', 'src', 'agent-loop.ts', 'runLoop']} class="hero-win">
-  <Tree selected="runLoop" max={22} />
+<Window w={W} h={H} wSm={640} hSm={H} crumbs={['agent', 'src', 'agent-loop.ts', 'runLoop']} class="hero-win">
+  <Tree selected="runLoop" max={60} />
   <div class="r-canvas">
-    <svg class="r-edges" width={840} height={H - 32} aria-hidden="true">
+    <svg class="r-edges" width={840} height="100%" aria-hidden="true">
       {col2.map((c) => <path d={curve(rc.x + rc.w, lineY(c.line), c.x, c.y + 18)} />)}
       {col3.map((c) => <path d={curve(exec.x + exec.w, exec.y + 18, c.x, c.y + 18)} />)}
     </svg>
