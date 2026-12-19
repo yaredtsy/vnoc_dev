@@ -40,6 +40,10 @@ h3 { font: 600 1.5rem/1.25 var(--sans); }
   background: var(--accent); color: var(--accent-foreground); padding: 8px 16px;
 }
 .skip:focus { top: 8px; }
+/* Hidden until focused, whatever the positioning: the story's skip link sits inside a positioned section, so top:-100px alone can land on screen. */
+.skip:not(:focus) { clip-path: inset(50%); width: 1px; height: 1px; padding: 0; overflow: hidden; white-space: nowrap; }
+.skip.fold-skip { position: fixed; }
+.skip.fold-skip:focus { top: calc(var(--topbar-h) + 8px); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.15s !important; animation: none !important; scroll-behavior: auto !important; }
