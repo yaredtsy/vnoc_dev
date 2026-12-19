@@ -6,7 +6,7 @@ export const OPEN_VSX = 'https://open-vsx.org/extension/vnoc/vnoc';
 export const DISCORD = 'https://discord.gg/J5nfPHqyBr';
 export const INSTALL_SCRIPT =
   'curl -fsSL https://github.com/yaredtsy/vnoc/releases/latest/download/install.sh | sh';
-export const SITE = 'https://vnoc.dev'; // Q1: domain not decided yet
+export const SITE = 'https://www.vnoc.dev';
 
 // The README's "What's coming" table.
 export const RELEASES: { v: string; what: string; planned?: boolean }[] = [

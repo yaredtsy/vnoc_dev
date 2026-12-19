@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 Disallow: /lab/
-Sitemap: https://vnoc.dev/sitemap-index.xml
+Sitemap: https://www.vnoc.dev/sitemap-index.xml
