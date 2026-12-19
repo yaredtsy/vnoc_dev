@@ -6,6 +6,6 @@ import sitemap from '@astrojs/sitemap';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://vnoc.dev', // Q1: placeholder until the domain is decided
+  site: 'https://vnoc.dev',
   integrations: [react(), sitemap({ filter: (page) => !new URL(page).pathname.startsWith('/lab/') })] // /lab/ is for experiments: not in the sitemap (and noindex)
 });
