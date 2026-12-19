@@ -1,0 +1,14 @@
+---
+// Goes in the page's <head> (slot="head" in Base.astro): sets `html.anim` when the animated scroll story may run: JS on, and no reduced-motion
+// preference. Phones get the animation too (plan/mobile-story.md); a landscape phone (a short, wide window) gets the static scenes, since the
+// window and its caption do not fit one above the other there. Everything else gets the static scenes (fold/Fold.astro). A change of the
+// preference or of the orientation reloads. ?anim forces the animation (lab measurements).
+---
+<script is:inline>
+  (function () {
+    var d = document.documentElement;
+    var q = matchMedia('(prefers-reduced-motion: reduce), (orientation: landscape) and (max-height: 500px) and (max-width: 1023px)');
+    if (!q.matches || /[?&]anim\b/.test(location.search)) d.classList.add('anim');
+    if (q.addEventListener) q.addEventListener('change', function () { location.reload(); });
+  })();
+</script>

@@ -1,0 +1,627 @@
+---
+// The lab's extended scroll story (plan/lab-webclaw-story-ext.md): a fork of ../circle/Circle.astro for /lab/webclaw only. Scroll story 2's nine
+// chapters, C9 ending on the structure grid, then C10 (a terminal that pushes up from the bottom), C11 (search) and C12 (the grid folds into the
+// code). The DOM is ../circle's, plus the terminal and the search field. All motion is ./circle.ts; the maths is its pure modules and ../fold's.
+import Window from '../replica/Window.astro';
+import StoryStep from '../StoryStep.astro';
+import CodeLines from '../replica/CodeLines.astro';
+import { functions, lineCount, slice, runLoopCalls, executeCalls, node, rows, docExecute, tour, diagram, terminal } from '../../demo/pi';
+import callsRunLoop from '../../demo/pi/calls-runLoop.json';
+import { HERO, WIN_H, WIN_W } from '../fold/constants';
+import { groupsFromFunctions } from '../fold/schedule';
+import { buildRows } from './side';
+import { FLY_NAMES, SEARCH_QUERY } from './constants';
+import { TOTAL_VH, PHONE_K } from './timeline';
+import { docShadow } from '../circle/docshadow';
+import { stepViews } from '../circle/stepview';
+
+// What runLoop calls (column 2) and what executeToolCalls calls (column 3).
+const deeper = Object.fromEntries((callsRunLoop as any).root.children.map((c: any) => [c.name, (c.children ?? []).length]));
+const callee: Record<string, { col: 2 | 3; i: number; line: number; chip: number }> = {};
+runLoopCalls.forEach((c, i) => (callee[c.name] = { col: 2, i, line: c.line, chip: deeper[c.name] }));
+executeCalls.forEach((c, i) => (callee[c.name] = { col: 3, i, line: c.line, chip: 0 }));
+const cardFns = [...functions.filter((f) => f.name !== HERO), functions.find((f) => f.name === HERO)!]; // the hero card is last: on top
+const flyFns = FLY_NAMES.map((name) => ({ name, f: functions.find((f) => f.name === name)!, co: callee[name] as (typeof callee)[string] | undefined }));
+
+const groups = groupsFromFunctions(functions.map((f) => ({ name: f.name, lines: f.lines! })), lineCount).map((g) => ({
+  kind: g.fn ? 'fn' : 'gap', from: g.from, to: g.from + g.lines - 1, name: g.fn ? g.name : undefined,
+}));
+const sideRows = buildRows(rows, HERO);
+// pi's page for the docs panel (04 §7): ./docshadow.ts (the static scenes use it too)
+const shadow = docShadow(docExecute.html, true);
+const docFile = docExecute.file.replace(/^(\.vnoc\/nodes\/).*(\/[^/]+)$/, '$1…$2'); // the real path is .vnoc/nodes/<xx>/<id>/<name>.html; the chip keeps its two ends
+const EXEC = 'executeToolCalls';
+const allStops = tour.stops.map((st) => ({ name: st.qualname, inFile: st.path.endsWith('agent-loop.ts') }));
+const stepView = stepViews();
+const diagramStops = stepView.filter((x) => x.diagram);
+const RAIL = [['structure', 'Structure'], ['focus', 'Focus'], ['calls', 'Show Calls'], ['read', 'Open'], ['docs', 'Docs'], ['tours', 'Tours'], ['terminal', 'Terminal'], ['search', 'Search'], ['back', 'Back']];
+// C10's terminal: the first command of the real session, typed; its output (up to the first blank line), revealed line by line.
+const session = terminal.split('\n');
+const sessionEnd = session.findIndex((l, i) => i > 0 && l.trim() === '');
+const termCmd = session[0].replace(/^\$ /, '');
+const termOut = session.slice(1, sessionEnd < 0 ? undefined : sessionEnd);
+const icon = (k: string) => ({ function: 'ƒ', class: 'C', file: '▤', folder: '▸' } as Record<string, string>)[k];
+---
+<a class="skip fold-skip" href="#why">Skip the animation</a>
+<section id="circle" style={`--tvh:${TOTAL_VH};--pk:${PHONE_K}`}>
+  <div class="stage">
+    <div class="strip" aria-hidden="true"><span class="sn"><b>01</b> / 10</span><span class="snm">agent-loop.ts</span><i class="sbar"><b></b></i></div>
+    <div class="captions">
+      <div class="cap" data-cap="0">
+        <span class="action">agent-loop.ts</span>
+        <h3>{lineCount} lines. Where do you start?</h3>
+        <p class="muted">This is the loop at the heart of pi, an open source coding agent.</p>
+      </div>
+      <div class="cap" data-cap="1">
+        <span class="action">Structure</span>
+        <h3>Every function becomes a node.</h3>
+        <p class="muted">V-NOC parses the file and shows what is inside it.</p>
+      </div>
+      <div class="cap" data-cap="2">
+        <span class="action">Structure</span>
+        <h3>Every function is a card.</h3>
+        <p class="muted">The same tree is in the side bar. Nothing to configure.</p>
+      </div>
+      <div class="cap" data-cap="3">
+        <span class="action">Focus</span>
+        <h3>Look at one thing.</h3>
+        <p class="muted">Everything else steps back. The card holds that function's code, not the whole file.</p>
+      </div>
+      <div class="cap" data-cap="4">
+        <span class="action">Show Calls</span>
+        <h3>See what it calls, one level at a time.</h3>
+        <p class="muted">They come out of the tree, joined at the line of each call.</p>
+      </div>
+      <div class="cap" data-cap="5">
+        <span class="action">Open</span>
+        <h3>Read only the slice you need.</h3>
+        <p class="muted"><code>executeToolCalls</code> is 16 lines. You don't need the other 938 to read it.</p>
+      </div>
+      <div class="cap" data-cap="6">
+        <span class="action">Docs</span>
+        <h3>Notes that stay with the code.</h3>
+        <p class="muted">pi left this page on the function: the rule, and a picture of the order. It is a plain file in <code>.vnoc/</code>, committed with the code.</p>
+      </div>
+      <div class="cap" data-cap="7">
+        <span class="action">Tours</span>
+        <h3>A walk through the code, written by the agent.</h3>
+        <p class="muted">pi wrote this tour of its own loop: from your message to a tool and back.</p>
+      </div>
+      <div class="cap" data-cap="8">
+        <span class="action">Tours</span>
+        <h3>From your message to a tool and back.</h3>
+        <p class="muted"><span class="count">stop 1 of 6</span></p>
+      </div>
+      <div class="cap" data-cap="9">
+        <span class="action">Structure</span>
+        <h3>The whole file again.</h3>
+        <p class="muted">Every function as a card, one level at a time.</p>
+      </div>
+      <div class="cap" data-cap="10">
+        <span class="action">vnoc show</span>
+        <h3>Your agent reads the notes first.</h3>
+        <p class="muted">The <code>vnoc</code> command prints a node, its notes and its code. A skill tells Claude Code, Codex, Cursor, pi and others when to run it, so they read what you wrote before they change a function. This is the real output, on pi.</p>
+      </div>
+      <div class="cap" data-cap="11">
+        <span class="action">Search</span>
+        <h3>Find it by name, note or traceback.</h3>
+        <p class="muted">A few letters of a name, a word in a note, a pasted <code>file:line</code>. Filters like <code>kind:fn</code> or <code>no:doc</code>. The canvas dims every card that is not a hit.</p>
+      </div>
+      <div class="cap" data-cap="12">
+        <span class="action">Back</span>
+        <h3>Back to the code, with a map.</h3>
+        <p class="muted">Same file. Now you know where everything is, and every node you opened is one click away.</p>
+      </div>
+    </div>
+    <nav class="rail" aria-label="Chapters">
+      {RAIL.map(([id, label], i) => <><a href={`#${id}`} data-rail={id}>{label}</a>{i === 3 && <i class="br" aria-hidden="true" />}</>)}
+    </nav>
+
+    <Window w={WIN_W} h={WIN_H} crumbs={['agent', 'src', 'agent-loop.ts', 'runLoop']} class="circle-win" aria-hidden="true" inert>
+      <div class="r-editor">
+        <div class="sb" aria-hidden="true">
+          <div class="sb-full">
+            <aside class="r-side">
+              <div class="r-side-head"><span class="h0">Structure</span><span class="h1">Structure · focused</span></div>
+              <div class="r-tree-clip"><ul class="r-tree">
+                {sideRows.map((r) => (
+                  <li class="r-row" data-row={r.key} style={`--d:${r.d}`}>
+                    <i class="selfill" /><i class="hl" />
+                    <span class="tw">{r.kind === 'folder' || r.kind === 'file' ? '▾' : ''}</span>
+                    <span class={`ic k-${r.kind}`}>{icon(r.kind)}</span>
+                    <span class="nm">{r.name}</span>
+                    {r.docs > 0 && <span class="badge">{r.docs}</span>}
+                    {r.role === 'child' && <span class="badge cv" />}
+                  </li>
+                ))}
+              </ul></div>
+            </aside>
+          </div>
+          <div class="sb-route">
+            <aside class="r-side">
+              <div class="r-side-head"><span class="h0">Tour</span></div>
+              <div class="r-route-title">{tour.title}</div>
+              <ul class="r-route">
+                {allStops.map((st, i) => (
+                  <li data-rstop={i} class={st.inFile ? '' : 'away'}><span class="n">{i + 1}</span><span class="nm">{st.name}</span>{!st.inFile && <span class="rf">agent.ts</span>}</li>
+                ))}
+              </ul>
+              <div class="r-route-meta">by {tour.author} · pinned at bb08668 · 8 stops, 6 in this file</div>
+            </aside>
+          </div>
+        </div>
+        <div class="docs" aria-hidden="true">
+          <div class="dhead"><span class="dt">Docs</span><span class="dn">· executeToolCalls</span><span class="dd">▶ driven by scroll</span></div>
+          <div class="dbody"><div class="dstatus" aria-hidden="true"></div><div class="dpage"><div class="doc-host"><template shadowrootmode="open"><Fragment set:html={shadow} /></template></div></div></div>
+          <div class="dfoot"><span>{docFile}</span></div>
+        </div>
+        <div class="r-tabs"><span class="r-tab on">agent-loop.ts</span></div>
+        <div class="r-editor-body vp">
+          <div class="dots"></div>
+          <div class="world">
+            {groups.map((g, i) => (
+              <div class={`g ${g.kind}`} data-i={i} data-kind={g.kind} data-from={g.from} data-to={g.to} data-name={g.name}>
+                <div class="clip">
+                  {g.kind === 'fn' && <div class="tint" />}
+                  <CodeLines from={g.from} to={g.to} />
+                </div>
+                {g.kind === 'fn' && (
+                  <>
+                    <i class="ln lt" /><i class="ln ll" /><i class="ln lr" /><i class="ln lb" />
+                  </>
+                )}
+              </div>
+            ))}
+            <svg class="edges" width="1" height="1" aria-hidden="true">
+              {[0, 1, 2, 3, 4, 5].map((i) => (
+                <>
+                  <mask id={`em${i}`} maskUnits="userSpaceOnUse" x="0" y="0" width="3000" height="3000"><path class="draw" data-i={i} pathLength="1" /></mask>
+                  <path class="edge" data-i={i} mask={`url(#em${i})`} />
+                </>
+              ))}
+            </svg>
+            <svg class="routes" width="1" height="1" aria-hidden="true">
+              {[0, 1, 2, 3, 4].map((i) => (
+                <>
+                  <mask id={`rm${i}`} maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="6000" height="5000"><path class="rdraw" data-i={i} pathLength="1" /></mask>
+                  <path class="rseg" data-i={i} mask={`url(#rm${i})`} />
+                </>
+              ))}
+            </svg>
+            {cardFns.map((f) => {
+              const [a, b] = f.lines!;
+              const co = callee[f.name];
+              const hero = f.name === HERO;
+              return (
+                <div class="cardslot" data-card={f.name} data-col={co?.col} data-ci={co?.i}>
+                  <div class="r-card k-function cardface small">
+                    <div class="r-card-head"><span class="r-icon">ƒ</span><span class="r-name">{f.name}</span><span class="r-lines">{a}–{b}</span></div>
+                    <div class="r-sub s1">{slice(a, a).trim()}</div>
+                    {co && (
+                      <div class="r-sub s2">
+                        <span class="t">{node(f.name).lines[0]}–{node(f.name).lines[1]} · called at {co.line}</span>
+                        {co.chip > 0 && (
+                          <span class="chipx"><span class="r-chip ca">▸ {co.chip} {co.chip === 1 ? 'call' : 'calls'}</span>{f.name === 'executeToolCalls' && <span class="r-chip on cb">▾ {co.chip} calls</span>}</span>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                  {f.name === EXEC && (
+                    <div class="open ex r-card k-function body">
+                      <div class="r-card-head"><span class="r-icon">ƒ</span><span class="r-name">{f.name}</span><span class="r-lines">{a}–{b}</span></div>
+                      <div class="ob"><div class="oscroll"><CodeLines from={a} to={b} lit={executeCalls.map((c) => [c.line, c.line] as [number, number])} /></div></div>
+                      <div class="r-card-foot">
+                        <span class="r-chip on">▾ {executeCalls.length} calls</span>
+                        <span class="r-chip doc dc">1 doc<i class="hot" /></span>
+                      </div>
+                    </div>
+                  )}
+                  {hero && (
+                    <>
+                      <div class="open r-card k-function body">
+                        <div class="r-card-head"><span class="r-icon">ƒ</span><span class="r-name">{f.name}</span><span class="r-lines">{a}–{b}</span></div>
+                        <div class="ob"><div class="oscroll"><CodeLines from={a} to={b} lit={runLoopCalls.map((c) => [c.line, c.line] as [number, number])} /></div></div>
+                        <div class="r-card-foot">
+                          <span class="chipx"><span class="r-chip ca">▸ {runLoopCalls.length} calls</span><span class="r-chip on cb">▾ {runLoopCalls.length} calls</span></span>
+                          <span class="r-chip doc">1 doc</span>
+                        </div>
+                      </div>
+                      <i class="ol ot" /><i class="ol or" /><i class="ol ob2" />
+                    </>
+                  )}
+                </div>
+              );
+            })}
+            <div class="ring" aria-hidden="true"><i class="rg rt" /><i class="rg rb" /><i class="rg rl" /><i class="rg rr" /></div>
+          </div>
+          <div class="fly">
+            {flyFns.map(({ name, f, co }) => (
+              <div class="fl" data-fly={name}>
+                <div class="fl-row r-row" style="--d:4">
+                  <i class="lift" />
+                  <span class="tw"></span><span class="ic k-function">ƒ</span><span class="nm">{name}</span>
+                </div>
+                <div class="r-card k-function cardface fl-card">
+                  <div class="r-card-head"><span class="r-icon">ƒ</span><span class="r-name">{name}</span><span class="r-lines">{f.lines![0]}–{f.lines![1]}</span></div>
+                  {co ? <div class="r-sub s1" /> : <div class="r-sub s1 keep">{slice(f.lines![0], f.lines![0]).trim()}</div>}
+                  {co && (
+                    <div class="r-sub s2">
+                      <span class="t">{node(name).lines[0]}–{node(name).lines[1]} · called at {co.line}</span>
+                      {co.chip > 0 && (
+                        <span class="chipx"><span class="r-chip ca">▸ {co.chip} {co.chip === 1 ? 'call' : 'calls'}</span>{name === 'executeToolCalls' && <span class="r-chip on cb">▾ {co.chip} calls</span>}</span>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+          <div class="dimv"></div>
+          <div class="dgp"></div>
+          {diagramStops.map((x) => <div class="dgf" data-dg={x.diagram} data-stop={x.n - 1} set:html={diagram(x.diagram!)} />)}
+          <div class="tstage" aria-hidden="true">
+            <div class="tcover">
+              <div class="tc-k">Tour</div>
+              <h3>{tour.title}</h3>
+              <p class="tc-q">{tour.question}</p>
+              <p class="tc-m">by {tour.author} · pinned at bb08668 · 8 stops · 6 in this file</p>
+            </div>
+            {stepView.map((x) => (
+              <div class="tstop" data-tstop={x.n - 1}>
+                <header class="th"><span class="td">●</span><b>{x.n}</b><span class="tf">ƒ {x.node}</span><span class="tl">{x.where}</span><span class="tp">stop {x.n} of 6</span></header>
+                <div class="tb">
+                  <div class="tcode"><CodeLines from={x.from} to={x.to} lit={x.lit} /></div>
+                  <div class="ttext">
+                    <div class="tcopy"><h4>{x.title}</h4><p set:html={x.html} /></div>
+                    {x.diagram && <div class="tbox"><div class="tslot" data-for={x.diagram} /></div>}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div class="tterm" aria-hidden="true">
+            <div class="tt-bar">Terminal: zsh</div>
+            <div class="r-term">
+              <div class="tpre">
+                <span class="tt-l cmd"><span class="ps">$</span> <span class="ty" data-cmd={termCmd}></span><i class="tcaret c1"></i></span>
+                {termOut.map((l) => <span class="tt-l">{l}</span>)}
+                <span class="tt-l cmd tt-end"><span class="ps">$</span> <i class="tcaret c2"></i></span>
+              </div>
+            </div>
+          </div>
+          <div class="tsearch r-search" aria-hidden="true" data-query={SEARCH_QUERY}><span class="q"></span><span class="caret"></span></div>
+          <div class="r-ruler" aria-hidden="true"><span class="thumb"></span></div>
+        </div>
+        <div class="r-status"><span class="st-lines">{lineCount} lines</span><span>TypeScript</span></div>
+      </div>
+    </Window>
+  </div>
+</section>
+
+<div class="wrap circle-static">
+  <StoryStep decorative id="file" action="agent-loop.ts" heading={`${lineCount} lines. Where do you start?`}>
+    <p>This is the loop at the heart of pi, an open source coding agent.</p>
+  </StoryStep>
+  <StoryStep decorative id="structure" action="Structure" heading="Every function is a card.">
+    <p>V-NOC parses the file and shows what is inside it. The same tree is in the side bar. Nothing to configure.</p>
+  </StoryStep>
+  <StoryStep decorative id="focus" action="Focus" heading="Look at one thing.">
+    <p>Everything else steps back. The card holds that function's code, not the whole file.</p>
+  </StoryStep>
+  <StoryStep decorative id="calls" action="Show Calls" heading="See what it calls, one level at a time.">
+    <p>They come out of the tree, joined at the line of each call.</p>
+  </StoryStep>
+  <StoryStep decorative id="read" action="Open" heading="Read only the slice you need.">
+    <p><code>executeToolCalls</code> is 16 lines. You don't need the other 938 to read it.</p>
+  </StoryStep>
+  <StoryStep decorative id="docs" action="Docs" heading="Notes that stay with the code.">
+    <p>pi left this page on the function: the rule, and a picture of the order. It is a plain file in <code>.vnoc/</code>, committed with the code.</p>
+  </StoryStep>
+  <StoryStep decorative id="tours" action="Tours" heading="A walk through the code, written by the agent.">
+    <p>pi wrote this tour of its own loop: from your message to a tool and back.</p>
+  </StoryStep>
+  <StoryStep id="agents" action="vnoc show" heading="Your agent reads the notes first.">
+    <p>The <code>vnoc</code> command prints a node, its notes and its code. A skill tells Claude Code, Codex, Cursor, pi and others when to run it, so they read what you wrote before they change a function.</p>
+    <p>This is the real output, on pi.</p>
+  </StoryStep>
+  <StoryStep id="search" action="Search" heading="Find it by name, note or traceback.">
+    <p>A few letters of a name, a word in a note, a pasted <code>file:line</code>. Filters like <code>kind:fn</code> or <code>no:doc</code>. The canvas dims every card that is not a hit.</p>
+  </StoryStep>
+  <StoryStep decorative id="back" action="Back" heading="Back to the code, with a map.">
+    <p>Same file. Now you know where everything is, and every node you opened is one click away.</p>
+  </StoryStep>
+</div>
+
+<div id="debug" hidden>
+  <input type="range" min="0" max="1" step="0.0005" value="0" aria-label="progress" />
+  <output>p = 0.000</output>
+</div>
+
+<script>
+  import './circle';
+  import { chapterAt } from './timeline';
+
+  // The phone's progress strip (mobile-story.md): "03 / 10 · Show Calls" and a 2px bar, from the same scroll position as the engine. Ten steps:
+  // the file, the nine rail labels; C9 (the flights home) is still Tours.
+  const STEPS = ['agent-loop.ts', 'Structure', 'Focus', 'Show Calls', 'Open', 'Docs', 'Tours', 'Terminal', 'Search', 'Back'];
+  const STEP_OF = [0, 1, 2, 3, 4, 5, 6, 6, 6, 7, 8, 9]; // C1 … C12
+  const section = document.getElementById('circle');
+  const strip = section?.querySelector<HTMLElement>('.strip');
+  if (section && strip && document.documentElement.classList.contains('anim')) {
+    const num = strip.querySelector('.sn b')!;
+    const name = strip.querySelector('.snm')!;
+    const bar = strip.querySelector<HTMLElement>('.sbar b')!;
+    const stage = section.querySelector<HTMLElement>('.stage')!;
+    let step = -1;
+    let fill = -1;
+    const paint = () => {
+      const top = parseFloat(getComputedStyle(stage).top) || 0;
+      const total = Math.max(1, section.offsetHeight - innerHeight + top);
+      const p = Math.min(1, Math.max(0, (scrollY - (section.offsetTop - top)) / total));
+      const s = STEP_OF[chapterAt(p).i];
+      if (s !== step) { step = s; num.textContent = String(s + 1).padStart(2, '0'); name.textContent = STEPS[s]; }
+      const f = Math.round(p * 1000) / 1000;
+      if (f !== fill) { fill = f; bar.style.transform = `scaleX(${f})`; }
+    };
+    let pend = false;
+    const sched = () => { if (!pend) { pend = true; requestAnimationFrame(() => { pend = false; paint(); }); } };
+    addEventListener('scroll', sched, { passive: true });
+    addEventListener('resize', sched);
+    paint();
+  }
+</script>
+
+<style is:global>
+
+  html:not(.anim) #circle { display: none; }
+  html.anim .circle-static { display: none; }
+  /* The "Skip the animation" link: shown on focus only, and only while the animation runs; it jumps past the whole section to the next scene. */
+  html:not(.anim) .fold-skip { display: none; }
+  .fold-skip { position: fixed; }
+  .skip.fold-skip:focus { top: calc(var(--topbar-h) + 8px); }
+  .circle-static { display: grid; gap: var(--story-gap, 96px); padding-block: var(--story-gap, 96px) 0; }
+  #circle { position: relative; height: calc(var(--tvh) * 1vh); } /* the chapters' total, from ./timeline.ts (phones: times PHONE_K) */
+  #circle .strip { display: none; }
+  #circle {
+    --wrap-pad: 24px; --cap-h: 19rem; --cap-w: clamp(240px, 22.2vw, 320px); --cap-gap: clamp(32px, 3.3vw, 48px); pointer-events: none;
+    /* The stage's geometry, from the viewport alone (percentages are of the section's width): the caption column starts at the page wrap's
+       left edge, the window runs to a 24 px gutter. The joins (one story gap to the text above and to the next scene) take out the
+       stage's empty space above and below the window with negative margins: pure CSS, so nothing moves after load. */
+    --pad-l: calc(max(0px, (100% - 1200px) / 2) + var(--wrap-pad));
+    --col-w: calc(100% - var(--pad-l) - 24px - var(--cap-w) - var(--cap-gap));
+    --stage-h: calc(100vh - var(--topbar-h));
+    --win-h: min(calc(var(--col-w) * 700 / 1100), calc(var(--stage-h) - 48px));
+    --off-bottom: calc((var(--stage-h) - var(--win-h)) / 2);
+    --off-top: var(--off-bottom);
+    margin-top: calc(var(--story-gap) - var(--off-top));
+    margin-bottom: calc(var(--off-bottom) * -1);
+  }
+  @media (min-width: 1024px) { #circle { --wrap-pad: 32px; } }
+  /* Sticky below the top bar; the caption column starts at the page wrap's left edge (the same x as every heading), the window bleeds
+     to a 24 px viewport gutter on the right. */
+  #circle .stage {
+    position: sticky; top: var(--topbar-h); height: calc(100vh - var(--topbar-h)); overflow: hidden;
+    display: grid; grid-template-columns: var(--cap-w) minmax(0, 1fr); column-gap: var(--cap-gap); align-items: center;
+    padding: 0 24px 0 var(--pad-l);
+  }
+  /* the caption box is tall enough for the longest copy (C10's); shorter ones sit in its middle */
+  #circle .captions { position: relative; height: var(--cap-h); }
+  #circle .cap { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 12px; opacity: 0; }
+  #circle .cap[data-cap='0'] { opacity: 1; }
+  #circle .cap h3 { max-width: 14em; font-size: clamp(1.5rem, 2.6vw, 1.875rem); line-height: 1.2; font-weight: 600; letter-spacing: -0.01em; }
+  #circle .cap p { font-size: 1.0625rem; line-height: 1.65; }
+  /* the same label as the home page's story steps (StoryStep.astro .action) */
+  #circle .cap .action {
+    align-self: flex-start; flex: none; display: inline-flex; align-items: center; gap: 6px; height: 26px; box-sizing: border-box; padding: 0 10px;
+    border: 1px solid var(--border); border-radius: 4px; background: var(--surface);
+    font: 500 0.8125rem/1 var(--font-sans, inherit); color: var(--text-muted);
+  }
+  #circle .circle-win { width: min(100%, calc((100vh - var(--topbar-h) - 48px) * 1100 / 700)); justify-self: center; }
+  #circle .circle-win .r-editor { position: relative; }
+  #circle .vp { padding: 0 !important; background: var(--r-bg); }
+  #circle .world { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; will-change: transform; }
+  #circle .g { position: absolute; left: 0; top: 0; width: max-content; }
+  #circle .g .clip { position: relative; will-change: clip-path, opacity; }
+  #circle .g .r-code { display: block; }
+  #circle .g .r-code pre { padding: 0; font: 12px/16.5px var(--r-mono); }
+  #circle .g.gap .r-code .line { color: inherit; }
+  #circle .tint { position: absolute; inset: 0; background: rgb(177 128 215 / 0.08); opacity: 0; }
+  #circle .ln { position: absolute; left: 0; top: 0; display: block; opacity: 0; transform-origin: 0 0; background: rgb(177 128 215 / 0.5); }
+  #circle .ln.ll { background: var(--k, #b180d7); }
+  #circle .cardslot { position: absolute; left: 0; top: 0; width: 240px; height: 46px; opacity: 0; visibility: hidden; }
+  #circle .cardface { position: relative !important; width: 240px; height: 46px; box-sizing: border-box; }
+  #circle .cardface .r-sub.s2 { position: absolute; left: 0; right: 0; top: 23px; margin: 0; padding: 0 8px 0 25px; display: flex; align-items: center; gap: 6px; opacity: 0; height: 16px; }
+  #circle .cardface .s2 .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  #circle .chipx { position: relative; display: inline-block; flex: none; }
+  #circle .chipx .cb { position: absolute; left: 0; top: 0; opacity: 0; white-space: nowrap; }
+  #circle .chipx .ca { white-space: nowrap; }
+  #circle .open { position: absolute !important; left: 0; top: 0; width: 400px; height: 480px; border: 0 !important; border-left: 3px solid var(--k) !important; box-shadow: none !important; visibility: hidden; display: flex; flex-direction: column; }
+  #circle .open .ob { flex: 1; min-height: 0; overflow: hidden; }
+  #circle .open .oscroll { will-change: transform; }
+  #circle .open .r-code pre { padding: 6px 0; font: 11.5px/16px var(--r-mono); }
+  #circle .open .r-card-foot { flex: none; align-items: center; }
+  #circle .ol { position: absolute; left: 0; top: 0; display: block; background: var(--r-select); opacity: 0; transform-origin: 0 0; visibility: hidden; }
+  #circle .ol.ot,#circle .ol.ob2 { width: 400px; height: 1px; }
+  #circle .ol.or { width: 1px; height: 480px; }
+  #circle .edges { max-width: none; position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+  #circle .edge { fill: none; stroke: var(--r-edge); stroke-width: 1.5; stroke-dasharray: 5 4; }
+  #circle .draw { fill: none; stroke: #fff; stroke-width: 8; stroke-dasharray: 1; stroke-dashoffset: 1; }
+  #circle .dots { position: absolute; left: 0; top: 0; width: 1500px; height: 1100px; transform-origin: 0 0; opacity: 0; background: radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1.2px) 0 0 / 20px 20px; }
+  #circle .sb { position: absolute; left: 0; top: 0; bottom: 0; width: 220px; z-index: 3; overflow: hidden; background: var(--r-side); border-right: 1px solid var(--r-line); transform: translateX(-100%); visibility: hidden; }
+  #circle .sb > div { position: absolute; inset: 0; }
+  #circle .sb .r-side { width: 220px; height: 100%; border: 0; }
+  #circle .r-crumbs span[hidden] { display: none; }
+  #circle .r-ruler .thumb { top: 0; height: 100px; transform-origin: 0 0; }
+  /* the side bar's rows are positioned by render(p) (side.ts): each is absolute, moved by transform */
+  #circle .sb .r-side-head { position: relative; }
+  #circle .sb .r-side-head span { position: absolute; left: 12px; top: 0; white-space: nowrap; }
+  #circle .sb .r-side-head .h1 { opacity: 0; }
+  #circle .sb .r-tree { position: relative; height: 0; }
+  #circle .sb .r-row { position: absolute; left: 0; right: 0; top: 0; isolation: isolate; }
+  #circle .sb .r-row .selfill { position: absolute; inset: 0; z-index: -1; background: var(--r-select-bg); box-shadow: inset 0 0 0 1px var(--r-select); transform: scaleX(0); transform-origin: 0 50%; }
+  #circle .sb .r-row.on { color: #fff; }
+  #circle .sb .r-row .hl { position: absolute; inset: 0; z-index: -1; background: rgb(47 210 122 / 0.22); box-shadow: inset 2px 0 0 var(--r-green); opacity: 0; }
+  #circle .sb .r-row .badge.cv { width: 8px; height: 8px; padding: 0; background: var(--r-green); opacity: 0; }
+  /* the fly layer: window space, above the side bar and the canvas (04 §3) */
+  #circle .fly { position: absolute; inset: 0; z-index: 6; pointer-events: none; overflow: hidden; }
+  #circle .fl { position: absolute; left: 0; top: 0; width: 0; height: 0; visibility: hidden; }
+  #circle .fl > * { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  #circle .fl .fl-row { position: absolute; width: 220px; height: 22px; background: var(--r-side); border-radius: 3px; }
+  #circle .fl .fl-row .lift { position: absolute; inset: 0; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--r-select); opacity: 0; }
+  #circle .fl.home .fl-row { --d: 3; }
+  /* will-change: the card face is rasterised like the world layer it lands in, so the handover frame is pixel-equal (E4 check 2) */
+  #circle .fl .fl-card { width: 240px; height: 46px; opacity: 0; box-sizing: border-box; will-change: transform; }
+  #circle .fl .fl-card .r-sub.s1 { opacity: 0; }
+  #circle .fl .fl-card .r-sub.s2 { opacity: 1; }
+  #circle .fl .fl-card .r-sub.s1.keep { opacity: 1; }
+  #circle .circle-win .small { transform-origin: 0 0; }
+  /* executeToolCalls' open face: anchored by its right edge, so it opens to the left (column 3 is to its right) */
+  #circle .open.ex { left: -160px; height: 326px; }
+  #circle .open.ex .ob { flex: 1; }
+  #circle .dc { position: relative; }
+  #circle .dc .hot { position: absolute; inset: 0; border-radius: 3px; background: rgb(47 210 122 / 0.45); opacity: 0; }
+  /* the travelling ring: four 1.5-px lines moved by transform (the thickness never scales) */
+  #circle .ring { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+  #circle .rg { position: absolute; left: 0; top: 0; display: block; background: var(--r-select); transform-origin: 0 0; opacity: 0; visibility: hidden; }
+  #circle .rg.rt, #circle .rg.rb { width: 240px; height: 1.5px; }
+  #circle .rg.rl, #circle .rg.rr { width: 1.5px; height: 46px; }
+  /* the docs panel (04 §2, §7): slides over the canvas from the right; pi's page lives in a shadow root inside it */
+  #circle .docs { position: absolute; right: 0; top: 0; bottom: 24px; width: 380px; z-index: 3; display: flex; flex-direction: column; background: var(--r-bg); border-left: 1px solid var(--r-line); transform: translateX(100%); visibility: hidden; }
+  #circle .dhead { flex: none; height: 30px; display: flex; align-items: center; gap: 6px; padding: 0 12px; background: var(--r-side); border-bottom: 1px solid var(--r-line); font-size: 11px; white-space: nowrap; }
+  #circle .dhead .dt { font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: #bbb; }
+  #circle .dhead .dn { color: var(--r-muted); }
+  #circle .dhead .dd { margin-left: auto; font: 10.5px var(--r-mono); color: var(--r-faint); }
+  #circle .dbody { flex: 1; min-height: 0; position: relative; overflow: hidden; }
+  #circle .dpage { position: absolute; left: 0; top: 0; width: 100%; will-change: transform; } /* a tall layer moved by transform: its tiles are rastered once, not as the Detail part scrolls in */
+  #circle .doc-host { display: block; width: 100%; }
+  #circle .dfoot { flex: none; padding: 7px 12px; border-top: 1px solid var(--r-line); background: var(--r-side); font: 10.5px var(--r-mono); color: var(--r-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; }
+  /* the route in the side bar (C7 – C8) */
+  #circle .sb-route { opacity: 0; }
+  #circle .sb-route .r-side-head span { position: static; }
+  #circle .sb-route .r-side { width: 220px; height: 100%; border: 0; }
+  #circle .r-route li { position: relative; padding-left: 14px; }
+  #circle .r-route li.away { opacity: 0.5; }
+  #circle .r-route li .rf { margin-left: auto; font: 10px var(--r-mono); color: var(--r-faint); }
+  #circle .r-route-meta { padding: 10px 14px; }
+  #circle .r-route li.cur .n { background: var(--r-green); border-color: var(--r-green); color: #06210f; font-weight: 700; }
+  #circle .r-route li.done .n { border-color: rgb(47 210 122 / 0.55); color: #8be0b0; }
+  #circle .sb .r-side { position: relative; } /* the clip below is the aside's, so a row is as wide as the aside (220), as in the fold */
+  #circle .r-tree-clip { position: absolute; left: 0; right: 0; top: 30px; bottom: 0; overflow: hidden; }
+  /* route segments: solid green, 2 px, drawn with a mask like the call edges */
+  #circle .routes { max-width: none; position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+  #circle .rseg { fill: none; stroke: var(--r-green); stroke-width: 2.5; stroke-linecap: round; opacity: 0.85; }
+  #circle .rdraw { fill: none; stroke: #fff; stroke-width: 10; stroke-dasharray: 1; stroke-dashoffset: 1; }
+  #circle .edges { }
+  /* the tour stage (230 design px, bottom of the canvas, right of the side bar) */
+  #circle .tstage { position: absolute; left: 220px; right: 0; bottom: 0; height: 230px; z-index: 4; background: var(--r-side); border-top: 1px solid var(--r-line); transform: translateY(101%); visibility: hidden; font: 12.5px/1.4 var(--r-ui); color: var(--r-text); overflow: hidden; }
+  #circle .tcover, #circle .tstop { position: absolute; inset: 0; opacity: 0; display: flex; flex-direction: column; }
+  #circle .tcover { padding: 18px 22px; gap: 8px; justify-content: center; }
+  #circle .tcover .tc-k { font: 10.5px var(--r-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--r-faint); }
+  #circle .tcover h3 { margin: 0; font-size: 18px; line-height: 1.25; font-weight: 600; color: var(--r-bright); }
+  #circle .tcover .tc-q { margin: 0; max-width: 62ch; font-size: 13px; line-height: 1.55; color: var(--r-text); }
+  #circle .tcover .tc-m { margin: 0; font: 11px var(--r-mono); color: var(--r-muted); }
+  #circle .th { height: 26px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-bottom: 1px solid var(--r-line); font-size: 12px; }
+  #circle .th .td { color: var(--r-select); font-size: 9px; }
+  #circle .th b { color: var(--r-bright); }
+  #circle .th .tf { color: var(--r-bright); font-weight: 600; }
+  #circle .th .tl, #circle .th .tp { color: var(--r-muted); }
+  #circle .th .tp { margin-left: auto; }
+  #circle .tb { flex: 1; display: flex; min-height: 0; }
+  #circle .tcode { width: 60%; flex: none; overflow: hidden; border-right: 1px solid var(--r-line); background: var(--r-bg); }
+  #circle .tcode .r-code pre { padding: 6px 0; font: 11px/14px var(--r-mono); }
+  #circle .ttext { flex: 1; min-width: 0; display: flex; gap: 12px; padding: 8px 12px; }
+  #circle .tcopy { flex: 1; min-width: 0; overflow: hidden; }
+  #circle .tcopy h4 { margin: 0 0 6px; font-size: 13px; font-weight: 600; line-height: 1.35; color: var(--r-bright); border-left: 2px solid var(--r-select); padding-left: 8px; margin-left: -10px; }
+  #circle .tcopy p { margin: 0; font-size: 12.5px; line-height: 1.55; }
+  #circle .tcopy code { font: 11px var(--r-mono); padding: 0 3px; border-radius: 3px; background: rgb(255 255 255 / 0.08); }
+  #circle .tbox { flex: none; width: 168px; display: flex; padding: 6px; border: 1px solid var(--r-card-line); border-radius: 4px; box-sizing: border-box; }
+  #circle .tslot { flex: 1; min-width: 0; }
+  /* the diagrams: one SVG element each, in the canvas's coordinates, placed over their box in the stage by transform; large over the dim */
+  #circle .dimv { position: absolute; inset: 0; z-index: 7; background: #000; opacity: 0; pointer-events: none; }
+  #circle .dgp { position: absolute; left: 24px; top: 24px; right: 24px; bottom: 24px; z-index: 8; box-sizing: border-box; border: 1px solid var(--r-card-line); border-radius: 6px; background: var(--r-bg); opacity: 0; pointer-events: none; }
+  #circle .dgf { position: absolute; left: 0; top: 0; z-index: 5; transform-origin: 0 0; opacity: 0; visibility: hidden; pointer-events: none; }
+  #circle .dgf.up { z-index: 9; }
+  #circle .dgf svg { display: block; width: 100% !important; height: 100% !important; max-width: none !important; }
+  /* base.css has a global .label (the site's small label): Mermaid's g.label groups carry the same class; undo it inside a diagram */
+  #circle .dgf .label { font: inherit; }
+  #circle .cap code { font: 0.85em var(--font-mono, monospace); padding: 0 4px; border-radius: 3px; background: var(--surface); }
+  #circle .cap .count { font-variant-numeric: tabular-nums; }
+  /* the chapter rail: where you are, and a way to skip (02 §1) */
+  #circle .st-lines { display: inline-block; }
+  /* nine labels: two even lines (4 + 5) in the caption column (they do not fit one line in it at any width), and one line under the window where the
+     layout has one column (≤ 1023) */
+  #circle .rail { position: absolute; left: var(--pad-l); top: calc(50% + var(--cap-h) / 2 + 12px); width: var(--cap-w); display: flex; flex-wrap: wrap; gap: 4px 3px; pointer-events: auto; }
+  #circle .rail .br { flex: 0 0 100%; height: 0; }
+  #circle .rail a { height: 24px; padding: 0 5px; white-space: nowrap; display: inline-flex; align-items: center; border: 1px solid var(--border); border-radius: 4px; background: var(--surface); font: 500 0.6875rem/1 var(--font-sans, inherit); color: var(--text-muted); text-decoration: none; }
+  #circle .rail a.on { color: var(--text); border-color: var(--text-muted); }
+  /* pi's page: the status line is kept in view while the clock plays (it sits above the figure, which the panel scrolls to) */
+  #circle .dstatus { position: absolute; left: 0; right: 0; top: 0; z-index: 2; height: 68px; padding: 8px 18px 0; background: var(--r-bg); border-bottom: 1px solid var(--r-line); font: 13px/1.5 var(--r-ui); color: var(--r-text); opacity: 0; overflow: hidden; box-sizing: border-box; contain: strict; }
+  /* C10: the terminal pushes up from the bottom, like the tour stage (right of the side bar); 62 % of the canvas */
+  #circle .tterm { position: absolute; left: 220px; right: 0; bottom: 0; height: 62%; z-index: 4; display: flex; flex-direction: column; background: var(--r-side); border-top: 1px solid var(--r-line); transform: translateY(101%); visibility: hidden; font: 12.5px/1.4 var(--r-ui); color: var(--r-text); overflow: hidden; }
+  #circle .tt-bar { flex: none; height: 26px; display: flex; align-items: center; padding: 0 12px; border-bottom: 1px solid var(--r-line); font-size: 11.5px; color: var(--r-muted); }
+  #circle .tterm .r-term { flex: 1; min-height: 0; overflow: hidden; }
+  #circle .tpre { margin: 0; font: 11.5px/1.55 var(--r-mono); color: #b8b8b8; }
+  #circle .tt-l { display: block; min-height: 1.55em; white-space: pre; opacity: 0; }
+  #circle .tt-l.cmd { opacity: 1; }
+  #circle .tt-l.tt-end { opacity: 0; }
+  #circle .tcaret { display: inline-block; width: 0.6em; height: 1.15em; margin-left: 1px; vertical-align: text-bottom; background: #d4d4d4; }
+  #circle .tcaret.c2 { margin-left: 0; }
+  /* C11: the search field at the top of the canvas (the replica's .r-search), right of the side bar */
+  #circle .tsearch { position: absolute; left: 236px; top: 12px; width: 340px; margin: 0; z-index: 4; box-sizing: border-box; opacity: 0; visibility: hidden; }
+  #circle .tsearch .q { white-space: pre; }
+  #debug {
+    position: fixed; right: 12px; bottom: 12px; z-index: 10; display: flex; gap: 10px; align-items: center;
+    padding: 8px 12px; background: rgb(0 0 0 / 0.8); color: #fff; font: 12px var(--font-mono); border-radius: 6px;
+  }
+  #debug[hidden] { display: none; }
+  #debug input { width: 240px; }
+  @media (max-width: 1023px) {
+    #circle { /* captions above the window, centred together */
+      --cap-h: 10.5rem;
+      --col-w: calc(100% - 2 * var(--wrap-pad));
+      --off-bottom: calc((var(--stage-h) - var(--cap-h) - 12px - var(--win-h)) / 2);
+      --off-top: calc(var(--off-bottom) + var(--cap-h) + 12px);
+    }
+    #circle .stage { grid-template-columns: 1fr; align-content: center; gap: 12px; padding: 0 var(--wrap-pad); }
+    /* the nine chips wrap into lines under the window instead of running off the right edge */
+    #circle .rail { width: calc(100% - 2 * var(--wrap-pad)); flex-wrap: wrap; top: calc(50% + (var(--cap-h) + 12px + var(--win-h)) / 2 + 10px); }
+    #circle .rail .br { display: none; }
+    #circle .cap h3 { font-size: 1.3rem; }
+    #circle .cap p { font-size: 0.9375rem; line-height: 1.55; }
+  }
+  /* Phones (mobile-story.md): the window on top, the caption under it, a one-line progress strip instead of the chip rail. svh, so the stage
+     does not jump when the address bar shows or hides. Top to bottom: strip, window (full width, 16px gutters), caption (a fixed height). */
+  @media (max-width: 767px) {
+    #circle {
+      --wrap-pad: 16px; --strip-h: 28px; --stack-gap: 12px;
+      --col-w: calc(100% - 32px);
+      --win-h: calc(var(--col-w) * 700 / 1100);
+      --stage-h: calc(100svh - var(--topbar-h));
+      --cap-h: 15rem; /* the room the longest caption needs; the caption box itself takes what is left under the window */
+      --used: calc(28px + 12px + (100% - 32px) * 700 / 1100 + 16px + var(--cap-h));
+      --pad-t: 16px; /* the stack starts right under the nav: the eye lands on the window first, the spare room goes under the caption */
+      --off-top: var(--pad-t);
+      --off-bottom: 0px;
+      height: calc(var(--tvh) * var(--pk) * 1vh);
+    }
+    #circle .stage { height: var(--stage-h); display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; gap: 0; padding: var(--pad-t) 16px 0; }
+    #circle .rail { display: none; }
+    #circle .strip { order: 0; display: flex; align-items: center; gap: 10px; height: var(--strip-h); margin-bottom: var(--stack-gap); font: 400 11px/1 var(--mono); letter-spacing: -0.02em; color: var(--text-muted); white-space: nowrap; }
+    #circle .strip .sn b { font-weight: 400; color: var(--accent); }
+    #circle .strip .snm { color: var(--accent); flex: none; }
+    #circle .strip .sn { flex: none; }
+    #circle .strip .sbar { flex: 1; min-width: 12px; height: 2px; background: var(--border); position: relative; overflow: hidden; }
+    #circle .strip .sbar b { position: absolute; inset: 0; background: var(--accent); transform-origin: 0 0; transform: scaleX(0); will-change: transform; }
+    #circle .circle-win { order: 1; width: 100%; }
+    #circle .captions { order: 2; flex: 1; min-height: 0; height: auto; margin-top: 16px; }
+    #circle .cap { justify-content: flex-start; gap: 10px; }
+    #circle .cap .action { height: auto; padding: 0; border: 0; background: none; gap: 8px; font: 400 11px/1 var(--mono); letter-spacing: -0.02em; color: var(--accent); }
+    #circle .cap .action::before { content: ''; width: 6px; height: 6px; background: var(--accent); flex: none; }
+    #circle .cap h3 { max-width: none; font-size: 22px; line-height: 1.2; }
+    #circle .cap p { font-size: 15px; line-height: 1.5; }
+  }
+  @media (max-width: 767px) and (max-height: 700px) {
+    #circle { --cap-h: 11.5rem; }
+    #circle .cap p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+  }
+</style>
