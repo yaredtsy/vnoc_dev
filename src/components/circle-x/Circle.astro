@@ -354,11 +354,20 @@ const icon = (k: string) => ({ function: 'ƒ', class: 'C', file: '▤', folder: 
     const stage = section.querySelector<HTMLElement>('.stage')!;
     let step = -1;
     let fill = -1;
+    let lastI = -1;
+    let doneSent = false;
     const paint = () => {
       const top = parseFloat(getComputedStyle(stage).top) || 0;
       const total = Math.max(1, section.offsetHeight - innerHeight + top);
       const p = Math.min(1, Math.max(0, (scrollY - (section.offsetTop - top)) / total));
-      const s = STEP_OF[chapterAt(p).i];
+      const ch = chapterAt(p);
+      // analytics listens (scripts/analytics.ts): on a change of chapter, once at the start, and once when C12 passes t = 0.9
+      if (ch.i !== lastI || (ch.i === 11 && ch.t >= 0.9 && !doneSent)) {
+        lastI = ch.i;
+        if (ch.i === 11 && ch.t >= 0.9) doneSent = true;
+        document.dispatchEvent(new CustomEvent('vnoc:chapter', { detail: { i: ch.i, id: ch.id, t: ch.t } }));
+      }
+      const s = STEP_OF[ch.i];
       if (s !== step) { step = s; num.textContent = String(s + 1).padStart(2, '0'); name.textContent = STEPS[s]; }
       const f = Math.round(p * 1000) / 1000;
       if (f !== fill) { fill = f; bar.style.transform = `scaleX(${f})`; }

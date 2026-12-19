@@ -62,7 +62,7 @@ const jsonLd = {
   <StoryGate slot="head" />
   <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 
-  <section class="box hero" id="top">
+  <section class="box hero" id="top" data-place="hero">
     <div class="field field-hero" aria-hidden="true"><canvas data-field="hero"></canvas></div>
     <div class="in">
       <a class="pill" href={`${GITHUB}/releases`} rel="noopener">Pre-release {VERSION}</a>
@@ -143,7 +143,7 @@ const jsonLd = {
   </div>
 
   <div class="hatch" aria-hidden="true"></div>
-  <section class="box" id="install">
+  <section class="box" id="install" data-place="install_section">
     <div class="in sec">
       <div class="inst">
         <span class="eyebrow rv">One line</span>
@@ -189,7 +189,7 @@ const jsonLd = {
   </section>
 
   <div class="hatch" aria-hidden="true"></div>
-  <section class="box cta" id="start">
+  <section class="box cta" id="start" data-place="final">
     <div class="field field-cta" aria-hidden="true"><canvas data-field="cta"></canvas></div>
     <div class="scrim" aria-hidden="true"></div>
     <div class="in">
