@@ -1,11 +1,25 @@
 ---
 import Base from '../layouts/Base.astro';
-import Button from '../components/Button.astro';
+import { hl } from '../hl';
 ---
 <Base title="Not found · V-NOC" description="Nothing at this address.">
-  <div class="wrap section">
-    <h1 class="display">Nothing at this address.</h1>
-    <p class="body-lg muted" style="margin-block: 24px">Go back to the home page or the install page.</p>
-    <Button href="/" variant="primary">Home</Button> <Button href="/install">Install</Button>
-  </div>
+  <section class="box nf">
+    <div class="field" aria-hidden="true"><canvas data-field="nf"></canvas></div>
+    <div class="in">
+      <span class="eyebrow">404</span>
+      <h1 class="hd" data-now set:html={hl([['This page'], ["isn't here.", true]])} />
+      <p class="lede">Nothing at this address. Go back to the home page or the install page.</p>
+      <div class="acts">
+        <a class="btn pri" href="/">Home</a>
+        <a class="btn" href="/install">Install</a>
+      </div>
+    </div>
+  </section>
 </Base>
+<style>
+  .nf { overflow: hidden; min-height: max(60svh, calc(100svh - var(--topbar-h) - 9rem)); display: grid; align-items: center; }
+  .in { position: relative; z-index: 1; padding-block: 96px; display: grid; justify-items: start; gap: 20px; }
+  .acts { display: flex; flex-wrap: wrap; gap: 12px; }
+  .field { position: absolute; inset: 0; pointer-events: none; opacity: .7; filter: drop-shadow(0 0 6px var(--accent-shadow)); -webkit-mask-image: linear-gradient(to left, #000 0%, rgba(0,0,0,.6) 35%, transparent 80%); mask-image: linear-gradient(to left, #000 0%, rgba(0,0,0,.6) 35%, transparent 80%); }
+  .field canvas { display: block; width: 100%; height: 100%; }
+</style>

@@ -1,21 +1,46 @@
 ---
 import Base from '../layouts/Base.astro';
-import InstallCommand from '../components/InstallCommand.astro';
-import { INSTALL_SCRIPT, GITHUB } from '../site';
+import { hl } from '../hl';
+import { INSTALL_SCRIPT, GITHUB, MARKETPLACE, OPEN_VSX } from '../site';
+
+const ways: [string, string, string][] = [
+  ['vscode', 'VS Code', `Open the <a href="${MARKETPLACE}" rel="noopener">Marketplace page</a> and choose <strong>Install Pre-Release Version</strong>.`],
+  ['cursor', 'Cursor, Windsurf, VSCodium', `Install from <a href="${OPEN_VSX}" rel="noopener">Open VSX</a>.`],
+  ['cli', 'Without an editor', 'Run the command below. It installs the <code>vnoc</code> command alone.'],
+  ['manual', 'By hand', `Download the <code>.vsix</code> and the CLI archive from the <a href="${GITHUB}/releases" rel="noopener">releases page</a>.`],
+];
 ---
 <Base title="Install V-NOC" description="Every way to install V-NOC: VS Code, Cursor, Windsurf, VSCodium, the command line, or by hand.">
-  <div class="wrap section">
-    <div class="prose">
-      <h1 class="display">Install it.</h1>
-      <p class="muted">V-NOC is a pre-release. Check the <a href={`${GITHUB}#readme`}>README</a> for the exact steps of the latest build.</p>
-      <h2 id="vscode">VS Code</h2>
-      <p>Open the Marketplace page and choose <strong>Install Pre-Release Version</strong>.</p>
-      <h2 id="cursor">Cursor, Windsurf, VSCodium</h2>
-      <p>Install from Open VSX.</p>
-      <h2 id="cli">Without an editor</h2>
-      <InstallCommand command={INSTALL_SCRIPT} />
-      <h2 id="manual">By hand</h2>
-      <p>Download the <code>.vsix</code> and the CLI archive from the <a href={`${GITHUB}/releases`}>releases page</a>.</p>
+  <section class="box">
+    <div class="in sec pg">
+      <div class="head">
+        <span class="eyebrow rv">Install</span>
+        <h1 class="hd" data-now set:html={hl([['Install it'], ['your way.', true]])} />
+        <p class="lede rv">V-NOC is a pre-release. Check the <a href={`${GITHUB}#readme`} rel="noopener">README</a> for the exact steps of the latest build.</p>
+      </div>
+      <dl class="ways rv">
+        {ways.map(([id, t, b]) => <div id={id}><dt>{t}</dt><dd set:html={b} /></div>)}
+      </dl>
+      <div class="term rv">
+        <div class="term-bar"><span>the vnoc command alone</span><span>macOS, Linux, Windows</span></div>
+        <div class="term-row">
+          <code><span class="p">$</span><span id="cmd">{INSTALL_SCRIPT}</span></code>
+          <button class="copy" type="button" data-copy-from="#cmd">Copy</button>
+        </div>
+      </div>
     </div>
-  </div>
+  </section>
 </Base>
+<style>
+  .pg { max-width: 860px; margin-inline: auto; }
+  .pg :global(.box h1) { max-width: 16ch; }
+  .ways { margin: 0 0 32px; border-top: 1px solid var(--border); }
+  .ways > div { display: grid; gap: 6px; padding-block: 18px; border-bottom: 1px solid var(--border); }
+  .ways dd :global(code) { font-size: .9em; }
+  .ways dt { font: 500 13px/1.4 var(--mono); }
+  .ways dd { margin: 0; color: var(--muted-foreground); min-width: 0; }
+  .ways dd :global(a), .ways dd :global(strong), .ways dd :global(code) { color: var(--foreground); }
+  .ways dd :global(a) { text-decoration: underline; text-decoration-color: var(--hairline); text-underline-offset: 3px; }
+  @media (min-width: 768px) { .ways > div { grid-template-columns: 16rem 1fr; gap: 24px; } }
+  .term { max-width: none; margin-top: 0; }
+</style>

@@ -1,47 +1,54 @@
-/* The page is quiet so the replica (always the editor's dark theme, styles/replica.css) is the one thing that draws the eye.
-   Light: cool paper, not cream. Dark: graphite, not black. Green is only the brand: the logo, the primary button, focus. */
+/* One token system for the whole site (plan/release-webclaw-style.md). Dark is the default, light is under data-theme='light',
+   and with no JS (no data-theme) the system preference decides. The accent comes from data-accent on <html> (fern is the default).
+   The legacy names at the bottom of each block keep the older components (StoryStep, replica, circle, fold) working unedited. */
 :root {
-  --bg: #121417;
-  --surface: #181b1f;
-  --surface-2: #1f2328;
-  --border: #2a2f35;
-  --text: #e8eaed;
-  --text-muted: #a3abb5;
-  --text-faint: #8a929c; /* ≥ 4.5:1 on --bg and --surface */
-  --brand: #2fd27a;
-  --brand-ink: #06210f;
-  --link: #8fd3ad;
-  --kind-function: #b180d7;
-  --kind-class: #ee9d28;
-  --kind-folder: #4e94ce;
-  --kind-file: #8a8f96;
-  --edge-call: rgb(55 148 255 / 0.7);
-  --warning: #cca700;
-
-  --font-sans: 'IBM Plex Sans', 'IBM Plex Sans Fallback', system-ui, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --background: #0b0e0c; --foreground: #e9eee4; --muted: #141a16; --muted-foreground: #8f9a8c;
+  --border: #e9eee429; --hairline: #e9eee41c; --card: #121813; --ink-bg: #070a08;
+  --accent: #53c67d; --accent-foreground: #07120b; --accent-shadow: #53c67d8c; --radius: 0;
+  --sans: 'Geist Sans', 'Geist Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'Geist Mono', 'Geist Mono Fallback', ui-monospace, 'SF Mono', Menlo, monospace;
+  --serif: 'Instrument Serif', Georgia, serif;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --topbar-h: 57px; /* the sticky top bar: 56 + its border */
+  --topbar-h: 57px; /* the sticky nav: 56 + its border */
   --story-gap: 120px; /* between two scenes of the story */
   color-scheme: dark;
+
+  /* legacy aliases */
+  --bg: var(--background); --surface: var(--card); --surface-2: var(--muted);
+  --text: var(--foreground); --text-muted: var(--muted-foreground); --text-faint: var(--muted-foreground);
+  --brand: var(--accent); --brand-ink: var(--accent-foreground); --link: var(--accent);
+  --font-sans: var(--sans); --font-mono: var(--mono);
+  --kind-function: #b180d7; --kind-class: #ee9d28; --kind-folder: #4e94ce; --kind-file: #8a8f96;
+  --edge-call: rgb(55 148 255 / 0.7); --warning: #cca700;
 }
+:root[data-accent='sage'] { --accent: #7fbf8e; --accent-shadow: #7fbf8e8c; }
+:root[data-accent='phosphor'] { --accent: #8ad46a; --accent-shadow: #8ad46a8c; }
+:root[data-accent='current'] { --accent: #2fd27a; --accent-shadow: #2fd27a8c; }
 
 :root[data-theme='light'] {
-  --bg: #f4f5f6;
-  --surface: #ffffff;
-  --surface-2: #eceef0;
-  --border: #dde0e4;
-  --text: #111418;
-  --text-muted: #4f5761;
-  --text-faint: #69717b; /* ≥ 4.5:1 on --bg */
-  --brand: #0f7f45;
-  --brand-ink: #ffffff;
-  --link: #0f7f45;
-  --kind-function: #8a4fbf;
-  --kind-class: #b8730a;
-  --kind-folder: #2f6fa8;
-  --kind-file: #6f757c;
-  --edge-call: rgb(26 111 214 / 0.8);
-  --warning: #946f00;
+  --background: #eef1ea; --foreground: #171c17; --muted: #ebefe6; --muted-foreground: #5f6a5d;
+  --border: #171c172e; --hairline: #171c171f; --card: #f5f7f1; --ink-bg: #f1f4ed;
+  --accent: #237a4a; --accent-foreground: #f4faf5; --accent-shadow: #237a4a4d;
+  --kind-function: #8a4fbf; --kind-class: #b8730a; --kind-folder: #2f6fa8; --kind-file: #6f757c;
+  --edge-call: rgb(26 111 214 / 0.8); --warning: #946f00;
   color-scheme: light;
 }
+:root[data-theme='light'][data-accent='sage'] { --accent: #36794b; --accent-shadow: #36794b4d; }
+:root[data-theme='light'][data-accent='phosphor'] { --accent: #3b7622; --accent-shadow: #3b76224d; }
+:root[data-theme='light'][data-accent='current'] { --accent: #0f7240; --accent-shadow: #0f72404d; }
+
+/* No JS, so no data-theme: follow the system. (Same values as the block above.) */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    --background: #eef1ea; --foreground: #171c17; --muted: #ebefe6; --muted-foreground: #5f6a5d;
+    --border: #171c172e; --hairline: #171c171f; --card: #f5f7f1; --ink-bg: #f1f4ed;
+    --accent: #237a4a; --accent-foreground: #f4faf5; --accent-shadow: #237a4a4d;
+    --kind-function: #8a4fbf; --kind-class: #b8730a; --kind-folder: #2f6fa8; --kind-file: #6f757c;
+    --edge-call: rgb(26 111 214 / 0.8); --warning: #946f00;
+    color-scheme: light;
+  }
+}
+
+/* Fallbacks with the metrics of Geist while it loads (font-display: swap), so the swap moves no line. */
+@font-face { font-family: 'Geist Fallback'; src: local('Arial'), local('Helvetica Neue'), local('Roboto'); size-adjust: 104%; ascent-override: 92%; descent-override: 24%; line-gap-override: 0%; }
+@font-face { font-family: 'Geist Mono Fallback'; src: local('Menlo'), local('Courier New'), local('Consolas'); size-adjust: 100%; ascent-override: 92%; descent-override: 24%; line-gap-override: 0%; }

@@ -1,38 +1,60 @@
 ---
-import '@fontsource/ibm-plex-sans/latin-400.css';
-import '@fontsource/ibm-plex-sans/latin-600.css';
-import '@fontsource/ibm-plex-mono/latin-400.css';
+import '@fontsource/geist-sans/latin-400.css';
+import '@fontsource/geist-sans/latin-500.css';
+import '@fontsource/geist-sans/latin-600.css';
+import '@fontsource/geist-mono/latin-400.css';
+import '@fontsource/geist-mono/latin-500.css';
+import '@fontsource/ibm-plex-mono/latin-400.css'; // the replica windows' editor font (styles/replica.css)
 import '@fontsource/ibm-plex-mono/latin-500.css';
+import geist400 from '@fontsource/geist-sans/files/geist-sans-latin-400-normal.woff2?url';
+import geist600 from '@fontsource/geist-sans/files/geist-sans-latin-600-normal.woff2?url';
 import '../styles/tokens.css';
 import '../styles/base.css';
+import '../styles/site.css';
 import TopBar from '../components/TopBar.astro';
 import Footer from '../components/Footer.astro';
+import AccentSwitcher from '../components/AccentSwitcher.astro';
 
-interface Props { title: string; description: string }
-const { title, description } = Astro.props;
+interface Props { title: string; description: string; noindex?: boolean }
+const { title, description, noindex = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
 ---
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#0b0e0c" />
+    <link rel="preload" href={geist400} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={geist600} as="font" type="font/woff2" crossorigin />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary" />
     <script is:inline>
       (function () {
-        document.documentElement.classList.add('js');
-        var t;
-        try { t = localStorage.getItem('theme'); } catch (e) {}
-        if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-        document.documentElement.dataset.theme = t;
+        var d = document.documentElement;
+        d.classList.add('js');
+        var t, a, p;
+        try { t = localStorage.getItem('theme'); a = localStorage.getItem('accent'); } catch (e) {}
+        try { p = new URLSearchParams(location.search).get('accent'); } catch (e) {}
+        var ok = /^(fern|sage|phosphor|current)$/;
+        if (p && ok.test(p)) { a = p; try { localStorage.setItem('accent', p); } catch (e) {} }
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        d.dataset.theme = t;
+        d.dataset.accent = a && ok.test(a) ? a : 'fern';
+        // theme-color follows the theme
+        window.vnocTheme = function () {
+          var m = document.querySelector('meta[name="theme-color"]');
+          if (m) m.setAttribute('content', d.dataset.theme === 'light' ? '#eef1ea' : '#0b0e0c');
+        };
+        window.vnocTheme();
       })();
     </script>
     <script is:inline>
@@ -54,6 +76,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
     <TopBar />
     <main id="main"><slot /></main>
     <Footer />
+    <AccentSwitcher />
     <script is:inline>
       (function () {
         window.vnocFit();
@@ -64,6 +87,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
         }
         matchMedia('(max-width: 767px)').addEventListener('change', window.vnocFit);
       })();
+    </script>
+    <script>
+      import '../scripts/site';
     </script>
   </body>
 </html>

@@ -1,21 +1,25 @@
 ---
-import { VERSION } from '../site';
+import { VERSION, GITHUB, MARKETPLACE, OPEN_VSX } from '../site';
 ---
 <footer class="foot">
-  <div class="wrap">
-    <div class="cols">
-      <div><h2>Product</h2><ul><li><a href="/install">Install</a></li><li><a href="https://github.com/yaredtsy/vnoc/releases" rel="noopener">Releases ↗</a></li></ul></div>
-      <div><h2>Learn</h2><ul><li><a href="https://github.com/yaredtsy/vnoc#readme" rel="noopener">Docs ↗</a></li></ul></div>
-      <div><h2>Community</h2><ul><li><a href="https://github.com/yaredtsy/vnoc" rel="noopener">GitHub ↗</a></li><li><a href="https://github.com/yaredtsy/vnoc/issues" rel="noopener">Issues ↗</a></li></ul></div>
-      <div><h2>Project</h2><ul><li>Licence Apache-2.0</li></ul></div>
-    </div>
-    <p class="last">V-NOC {VERSION}. This site sets no cookies and runs no analytics.</p>
+  <div class="in">
+    <a class="logo" href="/" aria-label="V-NOC home"><svg class="mark" viewBox="0 0 256 256" width="18" height="18" fill="currentColor" aria-hidden="true" focusable="false"><path d="M212,200a36,36,0,1,1-69.85-12.25l-53-34.05a36,36,0,1,1,0-51.4l53-34a36.09,36.09,0,1,1,8.67,13.45l-53,34.05a36,36,0,0,1,0,24.5l53,34.05A36,36,0,0,1,212,200Z"/></svg> V-NOC</a>
+    <span>{VERSION}</span>
+    <a href="/install">Install</a>
+    <a href={GITHUB} rel="noopener">GitHub</a>
+    <a href={MARKETPLACE} rel="noopener">Marketplace</a>
+    <a href={OPEN_VSX} rel="noopener">Open VSX</a>
+    <span class="sp">Apache-2.0 · No cookies, no analytics</span>
   </div>
 </footer>
 <style>
-  .foot { border-top: 1px solid var(--border); padding-block: 48px; margin-top: 64px; }
-  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 32px; }
-  h2 { font-size: 0.875rem; font-weight: 600; color: var(--text); margin-bottom: 12px; }
-  li { padding-block: 2px; font-size: 0.9375rem; }
-  .last { margin-top: 48px; }
+  .foot { max-width: 1280px; margin-inline: auto; border: 1px solid var(--border); border-bottom: 0; margin-top: 0; }
+  .in { padding: 24px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; font: 400 12px/1.4 var(--mono); color: var(--muted-foreground); border-top: 1px solid var(--hairline); }
+  @media (min-width: 640px) { .in { padding-inline: 24px; } }
+  @media (min-width: 1024px) { .in { padding-inline: 32px; } }
+  .in a { text-decoration: none; display: inline-flex; align-items: center; min-height: 40px; }
+  .in a:hover { color: var(--foreground); }
+  .logo { color: var(--foreground); font-weight: 600; font-size: 13px; gap: 8px; }
+  .mark { color: var(--accent); width: 18px; height: 18px; flex: none; }
+  .sp { margin-left: auto; }
 </style>

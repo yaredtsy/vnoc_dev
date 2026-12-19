@@ -235,6 +235,8 @@
 .wl #story #circle .stage { padding-right: 16px; }
 @media (min-width: 640px) { .wl #story #circle { --pad-l: 24px; --col-w: calc(100% - var(--pad-l) - 24px - var(--cap-w) - var(--cap-gap)); } .wl #story #circle .stage { padding-right: 24px; } }
 @media (min-width: 1024px) { .wl #story #circle { --pad-l: 32px; --col-w: calc(100% - var(--pad-l) - 32px - var(--cap-w) - var(--cap-gap)); } .wl #story #circle .stage { padding-right: 32px; } }
+.wl #story .circle-static { padding: 32px 16px 0; gap: 48px; min-width: 0; }
+@media (min-width: 640px) { .wl #story .circle-static { padding-inline: 24px; } }
 .wl .step-in { min-width: 0; }
 .wl .step-in .step { min-width: 0; }
 .wl .step-in .view { min-width: 0; max-width: 100%; }

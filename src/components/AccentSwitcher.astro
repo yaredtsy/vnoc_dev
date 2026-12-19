@@ -1,0 +1,18 @@
+---
+// Accent colour switcher, for testing. Hidden: Shift+C toggles it, Esc closes it, ?colors opens it, ?accent=fern|sage|phosphor|current sets the colour
+// (applied before first paint by the inline script in layouts/Base.astro). Absent without JS (the hidden attribute).
+const accents = [['fern', '#53c67d'], ['sage', '#7fbf8e'], ['phosphor', '#8ad46a'], ['current', '#2fd27a']];
+---
+<div class="sw" id="accent-sw" role="group" aria-label="Accent colour" hidden>
+  {accents.map(([a, c]) => <button type="button" data-a={a} aria-pressed="false" style={`--c:${c}`}><i></i>{a}</button>)}
+  <button type="button" id="sw-copy" class="sw-copy">Copy link</button>
+</div>
+<style>
+  .sw { position: fixed; right: 12px; bottom: 12px; z-index: 40; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; padding: 6px; background: var(--card); border: 1px solid var(--border); font: 400 11px/1 var(--mono); max-width: calc(100vw - 24px); }
+  .sw[hidden] { display: none; }
+  .sw button { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 10px; background: transparent; color: var(--muted-foreground); border: 1px solid transparent; font: inherit; cursor: pointer; border-radius: 0; }
+  .sw button i { width: 10px; height: 10px; background: var(--c); }
+  .sw button[aria-pressed='true'] { color: var(--foreground); border-color: var(--border); }
+  .sw button:hover { color: var(--foreground); }
+  .sw .sw-copy { border-color: var(--border); }
+</style>

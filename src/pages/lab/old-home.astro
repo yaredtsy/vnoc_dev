@@ -1,12 +1,12 @@
 ---
-import Base from '../layouts/Base.astro';
-import InstallCommand from '../components/InstallCommand.astro';
-import StoryStep from '../components/StoryStep.astro';
-import Circle from '../components/circle/Circle.astro';
-import FoldGate from '../components/fold/FoldGate.astro';
-import HeroReplica from '../components/replica/Hero.astro';
-import { VERSION, GITHUB, MARKETPLACE, OPEN_VSX, DISCORD, INSTALL_SCRIPT, RELEASES } from '../site';
-import { PI } from '../demo/pi';
+import Base from '../../layouts/Base.astro';
+import InstallCommand from '../../components/InstallCommand.astro';
+import StoryStep from '../../components/StoryStep.astro';
+import Circle from '../../components/circle/Circle.astro';
+import FoldGate from '../../components/fold/FoldGate.astro';
+import HeroReplica from '../../components/replica/Hero.astro';
+import { VERSION, GITHUB, MARKETPLACE, OPEN_VSX, DISCORD, INSTALL_SCRIPT, RELEASES } from '../../site';
+import { PI } from '../../demo/pi';
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -27,6 +27,7 @@ const languages = [
 ];
 ---
 <Base
+  noindex
   title="V-NOC: read code one function at a time"
   description="V-NOC shows your project as a graph in VS Code: folders, files, classes and functions, and what each one calls. Notes stay attached through renames."
 >

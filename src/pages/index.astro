@@ -1,0 +1,206 @@
+---
+import '../styles/home.css';
+import Base from '../layouts/Base.astro';
+import { hl } from '../hl';
+import Circle from '../components/circle-x/Circle.astro';
+import StoryGate from '../components/circle-x/StoryGate.astro';
+import { PI } from '../demo/pi';
+import { VERSION, GITHUB, MARKETPLACE, OPEN_VSX, INSTALL_SCRIPT, RELEASES } from '../site';
+
+const languages = [
+  { name: 'Python', ok: true },
+  { name: 'TypeScript', ok: true },
+  { name: 'JavaScript', ok: true },
+  { name: 'Bend', ok: true },
+  { name: 'Rust', ok: false },
+];
+const marquee = ['Python', 'TypeScript', 'JavaScript', 'Bend', 'Rust (next)', 'VS Code', 'Cursor', 'Windsurf', 'VSCodium', 'Claude Code', 'Codex', 'pi'];
+const stats = [
+  ['4', 'languages'],
+  ['3', 'editors'],
+  ['1', 'CLI: vnoc'],
+  ['Apache-2.0', 'license'],
+];
+const cards = [
+  { t: 'A graph, not a file tree', b: 'Folders, files, classes and functions, drawn as cards you can open one level at a time.', i: '<circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M7 6h10M6.5 7.5l4.5 9M17.5 7.5l-4.5 9"/>' },
+  { t: 'Show calls', b: 'Pick a function and see what it calls, with the line of each call. Follow one to its own file.', i: '<path d="M4 12h12M12 6l6 6-6 6"/><path d="M4 5v14"/>' },
+  { t: 'Notes survive renames', b: 'Write a note on a function. Rename the function and the note stays attached.', i: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>' },
+  { t: 'Search by name, note or traceback', b: 'A few letters, a word in a note, or a pasted <code>file:line</code>. The canvas dims every card that is not a hit.', i: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>' },
+  { t: 'Agents read the same map', b: 'The <code>vnoc</code> command prints a node, its notes and its code, so your coding agent reads what you wrote first.', i: '<path d="M4 6l5 6-5 6"/><path d="M12 18h8"/>' },
+  { t: 'One driver per language', b: 'Each language is one driver program, so adding one does not touch the rest.', i: '<rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><path d="M13 16.5h7M16.5 13v7"/>' },
+];
+const before = [
+  'Rebuild the call tree in your head every time you open a function.',
+  'Notes in comments that no one finds after a rename.',
+  'Search that only knows file names and text.',
+  'An agent that changes a function without reading why it exists.',
+  'A new tool to learn for every language.',
+];
+const after = [
+  'See folders, files, classes and functions as a graph.',
+  'Press Show Calls and see what each function calls.',
+  'Notes stay attached through renames.',
+  'Find it by name, note or traceback.',
+  'Your agent runs vnoc show and reads your notes first.',
+];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'V-NOC',
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'macOS, Linux, Windows',
+  softwareVersion: VERSION,
+  license: 'https://www.apache.org/licenses/LICENSE-2.0',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+};
+---
+<Base
+  title="V-NOC: read code one function at a time"
+  description="V-NOC shows your project as a graph in VS Code: folders, files, classes and functions, and what each one calls. Notes stay attached through renames."
+>
+  <StoryGate slot="head" />
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+  <section class="box hero" id="top">
+    <div class="field field-hero" aria-hidden="true"><canvas data-field="hero"></canvas></div>
+    <div class="in">
+      <a class="pill" href={`${GITHUB}/releases`} rel="noopener">Pre-release {VERSION}</a>
+      <h1 class="hd" set:html={hl([['Read code'], ['one function at a time.', true]])} />
+      <p class="lede">
+        V-NOC splits your project into folders, files, classes and functions, and shows what each one calls.
+        Notes stay attached through renames. Your coding agent reads the same map.
+      </p>
+      <ul class="bullets">
+        <li class="sq">Free and open source</li>
+        <li class="sq">Apache-2.0</li>
+        <li class="sq">Python · TypeScript · JavaScript · Bend</li>
+      </ul>
+      <div class="acts">
+        <a class="btn pri" href={MARKETPLACE} rel="noopener">Install for VS Code</a>
+        <a class="btn" href={OPEN_VSX} rel="noopener">Cursor · Windsurf · Open VSX</a>
+        <a class="lnk" href="#story">See it work ↓</a>
+      </div>
+      <div class="stats hero-box">
+        {stats.map(([n, l]) => <div><b>{n}</b><span class="sq">{l}</span></div>)}
+      </div>
+    </div>
+  </section>
+
+  <div class="hatch" aria-hidden="true"></div>
+  <section class="box" id="story">
+    <div class="in sec story-head">
+      <div class="head">
+        <span class="eyebrow rv">Walkthrough</span>
+        <h2 class="hd rv" set:html={hl([['One real file,'], ['step by step.', true]])} />
+        <p class="lede rv">
+          Everything below is drawn from one real file: <code>agent-loop.ts</code> from{' '}
+          <a href={PI.repo} rel="noopener">pi</a>, an open source coding agent.
+        </p>
+      </div>
+    </div>
+    <Circle />
+  </section>
+
+  <div class="hatch" aria-hidden="true"></div>
+  <section class="box" id="why">
+    <div class="in sec">
+      <div class="head">
+        <span class="eyebrow rv">Why V-NOC</span>
+        <h2 class="hd rv" set:html={hl([['Everything you need'], ['to read unfamiliar code', true]])} />
+      </div>
+      <div class="cards">
+        {cards.map((c, n) => (
+          <div class="card rv" style={`--d:${(n % 3) * 80}ms`}>
+            <svg viewBox="0 0 24 24" aria-hidden="true" set:html={c.i} />
+            <h3>{c.t}</h3>
+            <p set:html={c.b} />
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <div class="hatch" aria-hidden="true"></div>
+  <section class="box" id="compare">
+    <div class="in sec">
+      <div class="head">
+        <span class="eyebrow rv">Before and after</span>
+        <h2 class="hd rv" set:html={hl([['Stop rebuilding'], ['the map in your head.', true]])} />
+      </div>
+      <div class="ba rv">
+        <div class="no"><h3>Without V-NOC</h3><ul>{before.map((t) => <li>{t}</li>)}</ul></div>
+        <div class="yes"><h3 class="ac">With V-NOC</h3><ul>{after.map((t) => <li>{t}</li>)}</ul></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="marq" aria-label="Languages and editors">
+    <div class="marq-in">
+      <ul>{marquee.map((m) => <li>{m}</li>)}</ul>
+      <ul aria-hidden="true">{marquee.map((m) => <li>{m}</li>)}</ul>
+    </div>
+  </div>
+
+  <div class="hatch" aria-hidden="true"></div>
+  <section class="box" id="install">
+    <div class="in sec">
+      <div class="inst">
+        <span class="eyebrow rv">One line</span>
+        <h2 class="hd rv" set:html={hl([['Install it'], ['in one line.', true]])} />
+        <p class="lede rv">V-NOC is a pre-release: on the Marketplace page, choose Install Pre-Release Version.</p>
+        <div class="term rv">
+          <div class="term-bar"><span>the vnoc command alone</span><span>macOS, Linux, Windows</span></div>
+          <div class="term-row">
+            <code><span class="p">$</span><span id="wl-cmd">{INSTALL_SCRIPT}</span></code>
+            <button class="copy" type="button" data-copy-from="#wl-cmd">Copy</button>
+          </div>
+        </div>
+        <div class="links2 rv">
+          <a class="btn" href={MARKETPLACE} rel="noopener">Visual Studio Marketplace</a>
+          <a class="btn" href={OPEN_VSX} rel="noopener">Open VSX</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="hatch" aria-hidden="true"></div>
+  <section class="box" id="status">
+    <div class="in sec">
+      <div class="head">
+        <span class="eyebrow rv">Where it stands</span>
+        <h2 class="hd rv" set:html={hl([['V-NOC is early.'], ['Used every day.', true]])} />
+      </div>
+      <div class="state rv">
+        <div>
+          <h3>Languages</h3>
+          <ul class="langs">
+            {languages.map((l) => <li><span>{l.name}</span><span>{l.ok ? 'Supported' : 'Next'}</span></li>)}
+          </ul>
+        </div>
+        <div>
+          <h3>Releases</h3>
+          <ol class="rel">
+            {RELEASES.map((r) => <li class:list={{ planned: r.planned }}><span class="v">{r.v}</span><span>{r.what}</span></li>)}
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="hatch" aria-hidden="true"></div>
+  <section class="box cta" id="start">
+    <div class="field field-cta" aria-hidden="true"><canvas data-field="cta"></canvas></div>
+    <div class="scrim" aria-hidden="true"></div>
+    <div class="in">
+      <span class="eyebrow rv">Get started</span>
+      <h2 class="hd rv" set:html={hl([['Open a function.'], ['See what it calls.', true]], 'shim')} />
+      <p class="lede rv">Click the V-NOC icon, click a function, and press Show Calls.</p>
+      <div class="acts rv">
+        <a class="btn pri" href={MARKETPLACE} rel="noopener">Install for VS Code</a>
+        <a class="btn" href={OPEN_VSX} rel="noopener">Cursor · Windsurf · Open VSX</a>
+        <a class="lnk" href={GITHUB} rel="noopener">View on GitHub ↗</a>
+      </div>
+    </div>
+  </section>
+</Base>
