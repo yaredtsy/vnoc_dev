@@ -26,3 +26,8 @@ pnpm-debug.log*
 # frames from scripts/lab/frames.mjs
 out/
 .tools/
+
+# yarn 4
+.yarn/*
+!.yarn/releases
+.pnp.*
