@@ -4,18 +4,12 @@
 import './hero.css';
 import Graph from './Graph.astro';
 import Note from './Note.astro';
-import Light from './Light.astro';
-import { GRID_RUNS } from './nodes';
 import { VERSION, GITHUB, MARKETPLACE, OPEN_VSX } from '../../site';
 
 const mark = 'M212,200a36,36,0,1,1-69.85-12.25l-53-34.05a36,36,0,1,1,0-51.4l53-34a36.09,36.09,0,1,1,8.67,13.45l-53,34.05a36,36,0,0,1,0,24.5l53,34.05A36,36,0,0,1,212,200Z';
 ---
 <section class="box hg" id="top" data-place="hero" data-init>
-  <div class="hg-grid" aria-hidden="true">
-    <svg class="hg-gridruns" viewBox="0 0 1300 650" focusable="false">
-      {GRID_RUNS.map(([d, cycle, delay], n) => <Light d={d} id={`grid-${n}`} cycle={cycle} delay={delay} />)}
-    </svg>
-  </div>
+  <div class="hg-grid" aria-hidden="true"></div>
   <div class="hg-stage">
     <div class="hg-stagein">
       <article class="hg-root">

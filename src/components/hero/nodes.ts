@@ -43,12 +43,3 @@ export const wire = (x1: number, y1: number, x2: number, y2: number) => {
   const xm = (x1 + x2) / 2; const r = 10; const s = y2 > y1 ? 1 : -1;
   return `M${x1} ${y1}H${xm - r}Q${xm} ${y1} ${xm} ${y1 + s * r}V${y2 - s * r}Q${xm} ${y2} ${xm + r} ${y2}H${x2}`;
 };
-
-/** How far a light's tail reaches behind it. Every path a light takes goes on for this long after its last visible point, so the tail gets there too. */
-export const TAIL = 120;
-/** Light that runs along the grid: [path, cycle s, first start s]. 100 units are one cell; the hero is 13 cells wide. */
-export const GRID_RUNS: [string, number, number][] = [
-  ['M-10 100H700V-130', 9, 4],
-  ['M1310 600H900V1000', 11, 7.5],
-  ['M1200 -10V100H-130', 13, 11],
-];

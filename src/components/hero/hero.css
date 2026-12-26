@@ -22,12 +22,9 @@
 /* The square under the pointer lights up at once and fades slowly, so a moving pointer leaves a short trail (hero.ts). */
 .hg-cell { position: absolute; left: calc(var(--cx) * var(--c)); top: calc(var(--cy) * var(--c)); width: calc(var(--c) - 1px); height: calc(var(--c) - 1px); background: var(--accent); opacity: 0; transition: opacity 900ms ease-out; }
 .hg-cell.on { opacity: .07; transition-duration: 80ms; }
-
-/* ---- the lights (Light.astro): along the wires to the selected card, and now and then along the grid ---- */
-.hg-light path { fill: none; stroke-width: 2; stroke-dasharray: 0 9999; } /* nothing shows until hero.ts runs it */
-.hg-light stop { stop-color: var(--accent); }
-.hg-gridruns { display: none; position: absolute; left: -1px; top: -.5px; width: 100%; height: auto; max-width: none; overflow: visible; }
-.hg-gridruns .hg-light path { stroke-width: 1.5; }
+/* Squares that light up by themselves, here and there, a few at a time (hero.ts). */
+.hg-live { animation: hg-live 4.2s ease-in-out both; }
+@keyframes hg-live { 0%, 100% { opacity: 0; } 30%, 50% { opacity: var(--o); } }
 
 /* ---- the headline card: the first node ---- */
 .hg-root { position: relative; background: var(--card); border: 1px solid var(--border); border-radius: 3px; }
@@ -49,7 +46,7 @@
 .hg-g { position: absolute; inset: 0; }
 .hg-g-narrow { max-width: 460px; margin: 28px auto 0; }
 .hg-g-wide { display: none; }
-.hg-edges, .hg-joinsvg, .hg-runs { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.hg-edges, .hg-joinsvg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .hg-edges path, .hg-join { fill: none; stroke: var(--wire); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .hg-join { stroke: color-mix(in srgb, var(--accent) 65%, var(--background)); }
 .hg [data-route]:not([data-on]) { display: none; }
@@ -123,7 +120,6 @@
 @media (min-width: 1024px) {
   .hg { height: var(--hh); display: grid; place-items: center; }
   .hg-grid::before, .hg-cell { --c: calc(100cqw / 13); }
-  .hg-gridruns { display: block; }
   .hg-stage { padding: 0; width: min(100%, calc(var(--hh) * 2 - 32px)); container-type: inline-size; }
   .hg-stagein { --u: calc(100cqw / 1280); position: relative; aspect-ratio: 2 / 1; }
   .hg-g-narrow { display: none; }
