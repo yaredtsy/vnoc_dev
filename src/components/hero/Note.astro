@@ -1,0 +1,19 @@
+---
+// The note beside the graph. Every function's note is in the HTML; the selected one is shown (hero.ts swaps them).
+import { NODES, FIRST, TABLE_BARS } from './nodes';
+---
+<aside class="hg-note" aria-live="polite" aria-label="Documentation of the selected function">
+  {NODES.map((n) => (
+    <div class="hg-nb" data-for={n.id} hidden={n.id !== FIRST}>
+      <div class="hg-nh"><span class="hg-nn">{n.name}</span><span class="hg-tag">doc</span></div>
+      <div class="hg-nbody">
+        <p class="hg-nt">{n.note}</p>
+        {n.blocks.map((b) => {
+          if (b.k === 'bars') return b.w.map((w) => <span class="hg-b" aria-hidden="true" style={`width:${w}%`}></span>);
+          if (b.k === 'table') return <div class="hg-tb" aria-hidden="true">{TABLE_BARS.flat().map((w) => <span><i style={`width:${w}%`}></i></span>)}</div>;
+          return <div class="hg-cd" aria-hidden="true">{b.lines.map(([i, w]) => <i style={`margin-left:${i}%;width:${w}%`}></i>)}</div>;
+        })}
+      </div>
+    </div>
+  ))}
+</aside>

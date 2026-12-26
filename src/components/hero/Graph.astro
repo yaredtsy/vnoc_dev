@@ -1,0 +1,61 @@
+---
+// The three function cards and their wires. It scales with its box (no JS): the box is a size container and every length inside is
+// calc(n * var(--u)). `wide` also has the wires from the headline card and to the note; `narrow` has a line coming down from the headline card.
+import { NODES, LAYOUTS, CARD_H, ROOT_X, NOTE_X, FIRST, TAILS, wire } from './nodes';
+
+interface Props { layout: 'wide' | 'narrow' }
+const { layout } = Astro.props;
+const wide = layout === 'wide';
+const { W, H, at } = LAYOUTS[layout];
+const mid = CARD_H / 2; // wires leave and enter a card at half its height
+const run = at.runLoop;
+const runR = run.x + run.w;
+const y0 = run.y + mid;
+
+const wires = [at.stream, at.exec].map((c) => wire(runR, y0, c.x, c.y + mid));
+if (wide) wires.push(`M${ROOT_X} ${y0}H${run.x}`);
+
+// The way the light takes to the selected card: headline, runLoop, the card, its note. It runs under the cards.
+const routes = NODES.map(({ id }) => {
+  const c = at[id]; const y = c.y + mid;
+  const x0 = wide ? ROOT_X : runR; const x1 = wide ? NOTE_X : c.x;
+  const turn = id === 'runLoop' ? '' : wire(runR, y0, c.x, y).replace(/^M[\d.]+ [\d.]+/, '');
+  return { id, d: `M${x0} ${y0}H${runR}${turn}H${x1}`, len: Math.max(1, x1 - x0) + Math.abs(y - y0) };
+});
+
+const first = at[FIRST];
+const cx = Math.round(first.x + first.w * 0.6);
+const cy = first.y + CARD_H * 0.62;
+const wipe = Math.max(...Object.values(at).map((p) => p.d)) * 160 + 350;
+const box = { viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: 'none', 'aria-hidden': 'true', focusable: 'false' } as const;
+---
+<div class={`hg-gb hg-g-${layout}`} style={`aspect-ratio:${W}/${H}`}>
+  <div class="hg-g" style={`--u:calc(100cqw / ${W});--wipe:${wipe}ms`}>
+    <svg class="hg-edges" {...box}>{wires.map((d) => <path d={d} />)}</svg>
+    {wide && (
+      <svg class="hg-joinsvg" {...box}>
+        {NODES.map(({ id }) => <path class="hg-join" data-route={id} data-on={id === FIRST ? '' : undefined} d={`M${at[id].x + at[id].w} ${at[id].y + mid}H${NOTE_X}`} />)}
+      </svg>
+    )}
+    <svg class="hg-runs" {...box}>
+      {routes.map((r) => (
+        <g data-route={r.id} data-on={r.id === FIRST ? '' : undefined}>
+          {TAILS.map((l) => <path class="hg-run" d={r.d} style={`--l:${l}px;--len:${r.len}px;--t:5s;--dl:2.6s`} />)}
+        </g>
+      ))}
+    </svg>
+    {!wide && <span class="hg-drop" style={`--x:${run.x + run.w / 2};--y:${run.y}`}></span>}
+    {NODES.map((n) => (
+      <button type="button" class="hg-card" data-node={n.id} aria-pressed={n.id === FIRST ? 'true' : 'false'} style={`--x:${at[n.id].x};--y:${at[n.id].y};--w:${at[n.id].w};--h:${CARD_H};--d:${at[n.id].d}`}>
+        <span class="hg-hd">
+          <svg class="hg-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.5l8.5 4.75v9.5L12 21.5l-8.5-4.75v-9.5z" /><path d="M3.5 7.25L12 12l8.5-4.75M12 12v9.5" /></svg>
+          <span class="hg-nm">{n.name}</span>
+        </span>
+        <span class="hg-bd" aria-hidden="true">{n.lines.map((w) => <i style={`width:${w}%`}></i>)}</span>
+      </button>
+    ))}
+    <svg class="hg-cursor" viewBox="0 0 14 20" aria-hidden="true" focusable="false" style={`--cx:${cx};--cy:${cy};--fx:${10 - cx};--fy:${10 - cy}`}>
+      <path d="M1.5 1.2v14.6l3.8-3.6 2.6 6 2.5-1.1-2.6-5.9h5.1z" />
+    </svg>
+  </div>
+</div>

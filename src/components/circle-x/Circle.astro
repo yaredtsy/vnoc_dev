@@ -79,7 +79,7 @@ const icon = (k: string) => ({ function: 'ƒ', class: 'C', file: '▤', folder: 
       </div>
       <div class="cap" data-cap="6">
         <span class="action">Docs</span>
-        <h3>Notes that stay with the code.</h3>
+        <h3>Docs that stay with the code.</h3>
         <p class="muted">pi left this page on the function: the rule, and a picture of the order. It is a plain file in <code>.vnoc/</code>, committed with the code.</p>
       </div>
       <div class="cap" data-cap="7">
@@ -99,13 +99,13 @@ const icon = (k: string) => ({ function: 'ƒ', class: 'C', file: '▤', folder: 
       </div>
       <div class="cap" data-cap="10">
         <span class="action">vnoc show</span>
-        <h3>Your agent reads the notes first.</h3>
-        <p class="muted">The <code>vnoc</code> command prints a node, its notes and its code. A skill tells Claude Code, Codex, Cursor, pi and others when to run it, so they read what you wrote before they change a function. This is the real output, on pi.</p>
+        <h3>Your agent reads the docs first.</h3>
+        <p class="muted">The <code>vnoc</code> command prints a node, its docs and its code. A skill tells Claude Code, Codex, Cursor, pi and others when to run it, so they read what you wrote before they change a function. This is the real output, on pi.</p>
       </div>
       <div class="cap" data-cap="11">
         <span class="action">Search</span>
-        <h3>Find it by name, note or traceback.</h3>
-        <p class="muted">A few letters of a name, a word in a note, a pasted <code>file:line</code>. Filters like <code>kind:fn</code> or <code>no:doc</code>. The canvas dims every card that is not a hit.</p>
+        <h3>Find it by name, doc or traceback.</h3>
+        <p class="muted">A few letters of a name, a word in a doc, a pasted <code>file:line</code>. Filters like <code>kind:fn</code> or <code>no:doc</code>. The canvas dims every card that is not a hit.</p>
       </div>
       <div class="cap" data-cap="12">
         <span class="action">Back</span>
@@ -314,18 +314,18 @@ const icon = (k: string) => ({ function: 'ƒ', class: 'C', file: '▤', folder: 
   <StoryStep decorative id="read" action="Open" heading="Read only the slice you need.">
     <p><code>executeToolCalls</code> is 16 lines. You don't need the other 938 to read it.</p>
   </StoryStep>
-  <StoryStep decorative id="docs" action="Docs" heading="Notes that stay with the code.">
+  <StoryStep decorative id="docs" action="Docs" heading="Docs that stay with the code.">
     <p>pi left this page on the function: the rule, and a picture of the order. It is a plain file in <code>.vnoc/</code>, committed with the code.</p>
   </StoryStep>
   <StoryStep decorative id="tours" action="Tours" heading="A walk through the code, written by the agent.">
     <p>pi wrote this tour of its own loop: from your message to a tool and back.</p>
   </StoryStep>
-  <StoryStep id="agents" action="vnoc show" heading="Your agent reads the notes first.">
-    <p>The <code>vnoc</code> command prints a node, its notes and its code. A skill tells Claude Code, Codex, Cursor, pi and others when to run it, so they read what you wrote before they change a function.</p>
+  <StoryStep id="agents" action="vnoc show" heading="Your agent reads the docs first.">
+    <p>The <code>vnoc</code> command prints a node, its docs and its code. A skill tells Claude Code, Codex, Cursor, pi and others when to run it, so they read what you wrote before they change a function.</p>
     <p>This is the real output, on pi.</p>
   </StoryStep>
-  <StoryStep id="search" action="Search" heading="Find it by name, note or traceback.">
-    <p>A few letters of a name, a word in a note, a pasted <code>file:line</code>. Filters like <code>kind:fn</code> or <code>no:doc</code>. The canvas dims every card that is not a hit.</p>
+  <StoryStep id="search" action="Search" heading="Find it by name, doc or traceback.">
+    <p>A few letters of a name, a word in a doc, a pasted <code>file:line</code>. Filters like <code>kind:fn</code> or <code>no:doc</code>. The canvas dims every card that is not a hit.</p>
   </StoryStep>
   <StoryStep decorative id="back" action="Back" heading="Back to the code, with a map.">
     <p>Same file. Now you know where everything is, and every node you opened is one click away.</p>

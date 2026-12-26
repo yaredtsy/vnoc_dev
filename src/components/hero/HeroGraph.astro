@@ -1,0 +1,43 @@
+---
+// The home page's hero (plan/hero-graph.md): the headline is the first node of a graph you read left to right, headline, function,
+// what it calls, its note, floating over a grid.
+import './hero.css';
+import Graph from './Graph.astro';
+import Note from './Note.astro';
+import { GRID_RUNS, TAILS } from './nodes';
+import { VERSION, GITHUB, MARKETPLACE, OPEN_VSX } from '../../site';
+
+const mark = 'M212,200a36,36,0,1,1-69.85-12.25l-53-34.05a36,36,0,1,1,0-51.4l53-34a36.09,36.09,0,1,1,8.67,13.45l-53,34.05a36,36,0,0,1,0,24.5l53,34.05A36,36,0,0,1,212,200Z';
+---
+<section class="box hg" id="top" data-place="hero" data-init>
+  <div class="hg-grid" aria-hidden="true">
+    <svg class="hg-gridruns" viewBox="0 0 1300 650" focusable="false">
+      {GRID_RUNS.map(([d, len, t, dl]) => TAILS.map((l) => <path class="hg-run" d={d} style={`--l:${l}px;--len:${len}px;--t:${t}s;--dl:${dl}s`} />))}
+    </svg>
+  </div>
+  <div class="hg-stage">
+    <div class="hg-stagein">
+      <article class="hg-root">
+        <header class="hg-rh">
+          <svg class="hg-mark" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d={mark} /></svg>
+          <span class="hg-nm">V-NOC</span>
+          <a class="hg-ver" href={`${GITHUB}/releases`} rel="noopener">Pre-release {VERSION}</a>
+        </header>
+        <div class="hg-rb">
+          <h1 class="hg-h1"><span class="hg-l">A graph-based</span> <span class="hg-l hg-l2 ac">coding environment</span></h1>
+          <p class="hg-sub">Your code and its documentation in one connected graph.</p>
+          <div class="acts">
+            <a class="btn pri" href={MARKETPLACE} rel="noopener">Install V-NOC</a>
+            <a class="btn" href={OPEN_VSX} rel="noopener" title="For Cursor, Windsurf and VSCodium">Open VSX</a>
+          </div>
+        </div>
+      </article>
+      <Graph layout="wide" />
+      <Graph layout="narrow" />
+      <Note />
+    </div>
+  </div>
+</section>
+<script>
+  import './hero';
+</script>

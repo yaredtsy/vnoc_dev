@@ -1,0 +1,147 @@
+/* The hero (plan/hero-graph.md). Every class has the hg- prefix; colours come from the site's tokens only.
+   A graph is drawn in its own units and scales with its box: the box is a size container, --u = 100cqw / W, and every length inside is n * --u. */
+.hg {
+  --hh: clamp(580px, calc(100svh - var(--topbar-h) - 64px), 800px); /* height from 1024px */
+  --wire: color-mix(in srgb, var(--foreground) 48%, var(--background));
+  /* the cards and the note float: a raised surface, a lit top edge, a shadow */
+  --raised: light-dark(color-mix(in srgb, var(--card) 30%, white), color-mix(in srgb, var(--card) 95%, var(--foreground)));
+  --lift: 0 1px 0 0 light-dark(#fff, rgb(255 255 255 / .07)) inset, 0 2px 4px light-dark(rgb(23 28 23 / .08), rgb(0 0 0 / .5)), 0 14px 24px -6px light-dark(rgb(23 28 23 / .18), rgb(0 0 0 / .7)), 0 32px 48px -16px light-dark(rgb(23 28 23 / .2), rgb(0 0 0 / .8));
+  overflow: clip;
+}
+.hg-stage { position: relative; padding: 40px 16px 32px; }
+
+/* ---- the grid: over the whole hero, faintest in the middle. 13 cells wide on a desktop, so its outer lines are the box's own rules. The cards do not snap to it. ---- */
+.hg-grid { position: absolute; inset: 0; pointer-events: none; container-type: inline-size; }
+.hg-grid::before, .hg-cell { --c: calc(100cqw / 4); }
+.hg-grid::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(var(--hairline) 1px, transparent 1px) -1px -1px / var(--c) var(--c), linear-gradient(90deg, var(--hairline) 1px, transparent 1px) -1px -1px / var(--c) var(--c);
+  --m: radial-gradient(ellipse 62% 62% at 50% 50%, rgb(0 0 0 / .3) 25%, #000 100%);
+  -webkit-mask-image: var(--m); mask-image: var(--m);
+}
+/* The square under the pointer lights up at once and fades slowly, so a moving pointer leaves a short trail (hero.ts). */
+.hg-cell { position: absolute; left: calc(var(--cx) * var(--c)); top: calc(var(--cy) * var(--c)); width: calc(var(--c) - 1px); height: calc(var(--c) - 1px); background: var(--accent); opacity: 0; transition: opacity 900ms ease-out; }
+.hg-cell.on { opacity: .07; transition-duration: 80ms; }
+
+/* ---- the light: along the wires to the selected card, and now and then along the grid ---- */
+.hg-run { fill: none; stroke: var(--accent); stroke-width: 2.25; stroke-opacity: .5; stroke-dasharray: var(--l) 9999px; stroke-dashoffset: var(--l); animation: hg-run var(--t) linear var(--dl) infinite; }
+.hg-gridruns { display: none; position: absolute; left: -1px; top: -.5px; width: 100%; height: auto; max-width: none; overflow: visible; }
+.hg-gridruns .hg-run { stroke-width: 1.25; stroke-opacity: .34; }
+@keyframes hg-run { from { stroke-dashoffset: var(--l); } 55%, 100% { stroke-dashoffset: calc(-1 * var(--len) - 120px + var(--l)); } }
+
+/* ---- the headline card: the first node ---- */
+.hg-root { position: relative; background: var(--card); border: 1px solid var(--border); border-radius: 3px; }
+.hg-root::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--accent); border-radius: 2px 0 0 2px; }
+.hg-rh { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; column-gap: 8px; align-items: center; padding: 9px 12px 9px 19px; border-bottom: 1px solid var(--hairline); }
+.hg-mark { width: 14px; height: 14px; color: var(--accent); }
+.hg-rh .hg-nm { font: 600 13px/16px var(--sans); }
+.hg-ver { font: 400 10.5px/13px var(--mono); white-space: nowrap; color: var(--muted-foreground); }
+.hg-ver:hover { color: var(--foreground); }
+.hg-rb { padding: 22px 20px 22px 27px; }
+.hg .hg-h1 { margin: 0; max-width: none; font: 600 40px/1.04 var(--sans); letter-spacing: -0.025em; }
+.hg-l { display: block; width: fit-content; white-space: nowrap; }
+.hg-l2 { margin-top: .12em; font-size: .77em; line-height: 1.1; } /* one line, as wide as the line above it */
+.hg-sub { margin-top: 18px; max-width: 34ch; font-size: 17px; line-height: 1.5; color: var(--muted-foreground); text-wrap: pretty; }
+.hg .acts { margin-top: 28px; gap: 8px 20px; }
+
+/* ---- the graph's box and its wires ---- */
+.hg-gb { container-type: inline-size; position: relative; width: 100%; }
+.hg-g { position: absolute; inset: 0; }
+.hg-g-narrow { max-width: 460px; margin: 28px auto 0; }
+.hg-g-wide { display: none; }
+.hg-edges, .hg-joinsvg, .hg-runs { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.hg-edges path, .hg-join { fill: none; stroke: var(--wire); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.hg-join { stroke: color-mix(in srgb, var(--accent) 65%, var(--background)); }
+.hg [data-route]:not([data-on]) { display: none; }
+.hg-drop { position: absolute; left: calc(var(--x) * var(--u)); top: -28px; height: calc(28px + var(--y) * var(--u)); border-left: 1.5px solid var(--wire); }
+
+/* ---- a function's card ---- */
+.hg-card {
+  position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u));
+  display: flex; flex-direction: column; margin: 0; padding: 0; text-align: left; cursor: pointer;
+  font: inherit; color: var(--foreground); background: var(--raised); border: 1px solid var(--border); border-radius: 4px; box-shadow: var(--lift);
+  transition: border-color .15s;
+  animation: hg-in 350ms var(--ease) calc(var(--d) * 160ms) both, hg-float var(--ft) ease-in-out 2.4s infinite alternate;
+}
+.hg-card::after {
+  content: ''; position: absolute; inset: -1px; border: 1px solid var(--accent); border-radius: 4px; pointer-events: none; opacity: 0; transition: opacity .15s;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent), 0 0 calc(24 * var(--u)) calc(-6 * var(--u)) var(--accent-shadow);
+}
+.hg-card[aria-pressed='true']::after { opacity: 1; }
+.hg-card:hover { border-color: var(--muted-foreground); }
+/* each drifts at its own pace; the drawn cursor goes with the card it is on */
+.hg-card[data-node='runLoop'] { --ft: 4.6s; }
+.hg-card[data-node='stream'] { --ft: 5.4s; }
+.hg-card[data-node='exec'], .hg-cursor { --ft: 3.9s; }
+.hg-card:hover, .hg-note:hover { animation-play-state: running, paused; } /* holds still under the pointer */
+.hg-hd { display: grid; grid-template-columns: calc(13 * var(--u)) minmax(0, 1fr); column-gap: calc(7 * var(--u)); align-items: center; padding: calc(15 * var(--u)) calc(4 * var(--u)) calc(9 * var(--u)) calc(14 * var(--u)); }
+.hg-ic { width: calc(13 * var(--u)); height: calc(13 * var(--u)); fill: none; stroke: var(--kind-function); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.hg-nm { font: 600 calc(11.5 * var(--u))/calc(14 * var(--u)) var(--sans); letter-spacing: -0.012em; white-space: nowrap; }
+.hg-bd { flex: 1; min-height: 0; overflow: hidden; padding: calc(3 * var(--u)) calc(14 * var(--u)) 0; }
+.hg-bd i { display: block; height: calc(2.5 * var(--u)); margin-bottom: calc(5.5 * var(--u)); background: color-mix(in srgb, var(--foreground) 28%, transparent); }
+
+.hg-cursor {
+  position: absolute; left: calc(var(--cx) * var(--u)); top: calc(var(--cy) * var(--u)); width: calc(15 * var(--u)); height: auto; z-index: 3; pointer-events: none;
+  fill: var(--foreground); stroke: var(--background); stroke-width: 1.2; stroke-linejoin: round; transition: opacity .2s;
+  animation: hg-glide 600ms var(--ease) 800ms both, hg-float var(--ft) ease-in-out 2.4s infinite alternate;
+}
+.hg-touched .hg-cursor { opacity: 0; animation: none; }
+
+/* ---- the note: sizes are n * --k, which is 1px, or the stage's --u from 1024px ---- */
+.hg-note {
+  --k: 1px; display: flex; flex-direction: column; min-width: 0; margin: 24px 0 0; background: var(--raised); border: 1px solid var(--border); box-shadow: var(--lift);
+  animation: hg-slide 450ms var(--ease) 1400ms both, hg-float 5s ease-in-out 2.4s infinite alternate;
+}
+.hg-nb { display: flex; flex-direction: column; flex: 1; min-height: 0; animation: hg-fade 150ms var(--ease) both; }
+.hg-nb[hidden] { display: none; }
+.hg-nh { display: flex; align-items: center; justify-content: space-between; gap: calc(8 * var(--k)); padding: calc(15 * var(--k)) calc(18 * var(--k)); border-bottom: 1px solid var(--border); }
+.hg-nn { min-width: 0; font: 500 calc(12.5 * var(--k))/1.3 var(--sans); letter-spacing: -0.02em; white-space: nowrap; }
+.hg-tag { flex: none; font: 400 calc(12 * var(--k))/1 var(--mono); color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: calc(4 * var(--k)) calc(10 * var(--k)); }
+.hg-nbody { display: flex; flex-direction: column; flex: 1; gap: calc(11 * var(--k)); max-height: 220px; padding: calc(22 * var(--k)) calc(18 * var(--k)); overflow: hidden; -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
+.hg-nbody > * { flex: none; }
+.hg-nt { margin: 0 0 calc(9 * var(--k)); font: 600 calc(18 * var(--k))/1.25 var(--sans); letter-spacing: -0.01em; }
+.hg-b, .hg-tb i, .hg-cd i { display: block; max-width: 100%; height: calc(6 * var(--k)); background: color-mix(in srgb, var(--foreground) 26%, transparent); }
+.hg-tb { display: grid; grid-template-columns: repeat(3, 1fr); margin-block: calc(8 * var(--k)); border: 1px solid var(--border); }
+.hg-tb > span { display: flex; align-items: center; height: calc(34 * var(--k)); padding-inline: calc(12 * var(--k)); border-left: 1px solid var(--border); border-top: 1px solid var(--border); }
+.hg-tb > span:nth-child(3n + 1) { border-left: 0; }
+.hg-tb > span:nth-child(-n + 3) { border-top: 0; background: var(--muted); }
+.hg-cd { display: flex; flex-direction: column; gap: calc(8 * var(--k)); padding: calc(12 * var(--k)); margin-block: calc(6 * var(--k)); border: 1px solid var(--border); background: var(--muted); }
+
+/* ---- the load sequence: CSS only, from the hidden state, so no JS and reduced motion show the end ---- */
+.hg-edges { animation: hg-wipe var(--wipe) var(--ease) both; }
+.hg-joinsvg { animation: hg-wipe 300ms var(--ease) 1850ms both; }
+.hg[data-init] .hg-card[aria-pressed='true']::after { animation: hg-ring 300ms var(--ease) 1400ms both; }
+@keyframes hg-in { from { opacity: 0; translate: calc(-8 * var(--u)) 0; } }
+@keyframes hg-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes hg-glide { from { opacity: 0; translate: calc(var(--fx) * var(--u)) calc(var(--fy) * var(--u)); } }
+@keyframes hg-ring { from { opacity: 0; } }
+@keyframes hg-slide { from { opacity: 0; translate: 24px 0; } }
+@keyframes hg-fade { from { opacity: 0; } }
+@keyframes hg-float { to { transform: translateY(-6px); } }
+
+/* ---- from 1024px: one 1280x640 stage, scaled as a whole ---- */
+@media (min-width: 1024px) {
+  .hg { height: var(--hh); display: grid; place-items: center; }
+  .hg-grid::before, .hg-cell { --c: calc(100cqw / 13); }
+  .hg-gridruns { display: block; }
+  .hg-stage { padding: 0; width: min(100%, calc(var(--hh) * 2 - 32px)); container-type: inline-size; }
+  .hg-stagein { --u: calc(100cqw / 1280); position: relative; aspect-ratio: 2 / 1; }
+  .hg-g-narrow { display: none; }
+  .hg-g-wide { display: block; position: absolute; inset: 0; pointer-events: none; } /* it lies over the headline card: only its cards take the pointer */
+  .hg-g-wide .hg-card { pointer-events: auto; }
+
+  .hg-root { position: absolute; left: calc(48 * var(--u)); top: 50%; translate: 0 -50%; width: calc(384 * var(--u)); border-radius: calc(3 * var(--u)); animation: hg-fade 350ms var(--ease) both; }
+  .hg-root::before { width: calc(3 * var(--u)); }
+  .hg-rh { grid-template-columns: calc(14 * var(--u)) minmax(0, 1fr) auto; column-gap: calc(8 * var(--u)); padding: calc(9 * var(--u)) calc(12 * var(--u)) calc(9 * var(--u)) calc(19 * var(--u)); }
+  .hg-mark { width: calc(14 * var(--u)); height: calc(14 * var(--u)); }
+  .hg-rh .hg-nm { font-size: calc(13 * var(--u)); line-height: calc(16 * var(--u)); }
+  .hg-ver { font-size: calc(10.5 * var(--u)); line-height: calc(13 * var(--u)); }
+  .hg-rb { padding: calc(30 * var(--u)) calc(16 * var(--u)) calc(32 * var(--u)) calc(28 * var(--u)); }
+  .hg .hg-h1 { font-size: calc(48 * var(--u)); }
+  .hg-sub { margin-top: calc(12 * var(--u)); font-size: max(12px, calc(16 * var(--u))); }
+  .hg .acts { margin-top: calc(26 * var(--u)); gap: calc(6 * var(--u)) calc(14 * var(--u)); }
+  .hg .btn { height: calc(38 * var(--u)); padding-inline: calc(14 * var(--u)); font-size: max(11px, calc(12 * var(--u))); }
+
+  .hg-note { --k: var(--u); position: absolute; left: calc(980 * var(--u)); top: calc(160 * var(--u)); width: calc(252 * var(--u)); height: calc(320 * var(--u)); margin: 0; border-radius: calc(3 * var(--u)); overflow: hidden; z-index: 2; }
+  .hg-nbody { max-height: none; -webkit-mask-image: none; mask-image: none; }
+}
