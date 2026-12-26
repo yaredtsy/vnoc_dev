@@ -167,6 +167,8 @@ A stage of 1280×640 units, scaled as one (`--u` from the box; type in the root 
   runLoop 500,281,138×78 · stream 712,181,212×78 · exec 712,381,184×78 · note 980,160,252×320.
 - **The grid answers the pointer**: the square under it fills with `--accent` at 7% and fades over 0.9 s, a short trail. Not over the cards, not on touch.
 - **Actions**: `Install V-NOC` and `Open VSX` (the title names Cursor, Windsurf, VSCodium). No video link: the video is the next section.
+- **A light is one line**, bright at the head and fading over 120 units behind it (`Light.astro`: a dash, and a gradient centred on the head, moved by `hero.ts`).
+  Not stacked dashes: their steps showed as overlapping lines. It stops while the hero is off the screen.
 - **Light runs along the wires**: headline → runLoop → the selected card → its note, every 5 s, and it follows the selection. Three slower ones run along
   grid lines (desktop only). Wires are solid with right angles and small round corners. Pulses are gone with reduced motion. (An exception to M7 in 03, asked for.)
 - **The cards and the note float**: raised surface, lit top edge, a shadow, a 6px drift at different paces. The headline card, the grid and the wires stay still.
@@ -183,6 +185,6 @@ The wide graph is `display: none` here and the narrow one above 1024. No horizon
 
 **On the home page since 2026-12-26.** Only option 4 is left in the code; options 1 to 3 above are the record of what was tried (`/lab/hero/*` is gone).
 
-- `src/components/hero/`: `nodes.ts` (the three functions, the two layouts, the light's paths) · `Graph.astro` · `Note.astro` · `HeroGraph.astro` · `hero.css` · `hero.ts`
+- `src/components/hero/`: `nodes.ts` (the three functions, the two layouts, the light's paths) · `Graph.astro` · `Light.astro` · `Note.astro` · `HeroGraph.astro` · `hero.css` · `hero.ts`
 - `src/pages/index.astro`: the hero, title, description, JSON-LD
 - `scripts/og.mjs` draws `public/og.png`, the share card in the same look: `node scripts/og.mjs`

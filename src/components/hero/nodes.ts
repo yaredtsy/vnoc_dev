@@ -44,11 +44,11 @@ export const wire = (x1: number, y1: number, x2: number, y2: number) => {
   return `M${x1} ${y1}H${xm - r}Q${xm} ${y1} ${xm} ${y1 + s * r}V${y2 - s * r}Q${xm} ${y2} ${xm + r} ${y2}H${x2}`;
 };
 
-/** Light that runs along the grid: [path, its length, cycle s, delay s]. 100 units are one cell; the hero is 13 cells wide. */
-export const GRID_RUNS: [string, number, number, number][] = [
-  ['M-20 100H700V-20', 840, 9, 4],
-  ['M1320 600H900V900', 720, 11, 7.5],
-  ['M1200 -20V100H-20', 1340, 13, 11],
+/** How far a light's tail reaches behind it. Every path a light takes goes on for this long after its last visible point, so the tail gets there too. */
+export const TAIL = 120;
+/** Light that runs along the grid: [path, cycle s, first start s]. 100 units are one cell; the hero is 13 cells wide. */
+export const GRID_RUNS: [string, number, number][] = [
+  ['M-10 100H700V-130', 9, 4],
+  ['M1310 600H900V1000', 11, 7.5],
+  ['M1200 -10V100H-130', 13, 11],
 ];
-/** One pulse is four dashes with the same head and shorter and shorter tails, so it fades out behind. */
-export const TAILS = [120, 84, 50, 20];

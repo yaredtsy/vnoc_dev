@@ -1,7 +1,8 @@
 ---
 // The three function cards and their wires. It scales with its box (no JS): the box is a size container and every length inside is
 // calc(n * var(--u)). `wide` also has the wires from the headline card and to the note; `narrow` has a line coming down from the headline card.
-import { NODES, LAYOUTS, CARD_H, ROOT_X, NOTE_X, FIRST, TAILS, wire } from './nodes';
+import Light from './Light.astro';
+import { NODES, LAYOUTS, CARD_H, ROOT_X, NOTE_X, FIRST, TAIL, wire } from './nodes';
 
 interface Props { layout: 'wide' | 'narrow' }
 const { layout } = Astro.props;
@@ -15,13 +16,12 @@ const y0 = run.y + mid;
 const wires = [at.stream, at.exec].map((c) => wire(runR, y0, c.x, c.y + mid));
 if (wide) wires.push(`M${ROOT_X} ${y0}H${run.x}`);
 
-// The way the light takes to the selected card: headline, runLoop, the card, its note. It runs under the cards.
+// The way the light takes to the selected card: headline, runLoop, the card, its note. It runs under the cards, and ends under the last one.
 const routes = NODES.map(({ id }) => {
-  const c = at[id]; const y = c.y + mid;
-  const x0 = wide ? ROOT_X : runR; const x1 = wide ? NOTE_X : c.x;
-  const turn = id === 'runLoop' ? '' : wire(runR, y0, c.x, y).replace(/^M[\d.]+ [\d.]+/, '');
-  return { id, d: `M${x0} ${y0}H${runR}${turn}H${x1}`, len: Math.max(1, x1 - x0) + Math.abs(y - y0) };
-});
+  const c = at[id];
+  const turn = id === 'runLoop' ? '' : wire(runR, y0, c.x, c.y + mid).replace(/^M[\d.]+ [\d.]+/, '');
+  return { id, d: `M${wide ? ROOT_X : runR} ${y0}H${runR}${turn}H${(wide ? NOTE_X : c.x) + TAIL}` };
+}).filter((r) => wide || r.id !== 'runLoop'); // narrow: nothing leaves runLoop but the calls
 
 const first = at[FIRST];
 const cx = Math.round(first.x + first.w * 0.6);
@@ -38,11 +38,7 @@ const box = { viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: 'none', 'aria-hidde
       </svg>
     )}
     <svg class="hg-runs" {...box}>
-      {routes.map((r) => (
-        <g data-route={r.id} data-on={r.id === FIRST ? '' : undefined}>
-          {TAILS.map((l) => <path class="hg-run" d={r.d} style={`--l:${l}px;--len:${r.len}px;--t:5s;--dl:2.6s`} />)}
-        </g>
-      ))}
+      {routes.map((r) => <Light d={r.d} id={`${layout}-${r.id}`} cycle={5} delay={2.6} data-route={r.id} data-on={r.id === FIRST ? '' : undefined} />)}
     </svg>
     {!wide && <span class="hg-drop" style={`--x:${run.x + run.w / 2};--y:${run.y}`}></span>}
     {NODES.map((n) => (

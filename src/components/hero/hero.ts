@@ -1,5 +1,8 @@
 // The hero's behaviour. Click a card: it is selected, the note, the line to it and the light follow, and the drawn cursor fades out for good.
-// Move over the grid: its squares light up. Everything else is CSS.
+// Move over the grid: its squares light up.
+// The lights run along their paths. Everything else is CSS.
+import { TAIL } from './nodes';
+
 const hero = document.querySelector<HTMLElement>('.hg');
 
 if (hero) {
@@ -13,6 +16,7 @@ if (hero) {
     for (const c of cards) c.setAttribute('aria-pressed', String(c.dataset.node === id));
     for (const b of bodies) b.hidden = b.dataset.for !== id;
     for (const r of routes) r.toggleAttribute('data-on', r.dataset.route === id);
+    restart(); // the light sets out again, to the card that was picked
   };
 
   hero.addEventListener('click', (e) => {
@@ -53,5 +57,36 @@ if (hero) {
       light(`${Math.floor((e.clientX - box.left) / c)},${Math.floor((e.clientY - box.top) / c)}`);
     });
     hero.addEventListener('pointerleave', () => light(''));
+  }
+
+  // The lights. One takes the first 55% of its cycle to cross, then rests. They stop while the hero is off the screen, and never run with reduced motion.
+  type Run = { path: SVGPathElement; glow: SVGRadialGradientElement; cycle: number; start: number; len: number };
+  const now = performance.now();
+  const runs: Run[] = [...hero.querySelectorAll<SVGPathElement>('.hg-light path')].map((path) => ({
+    path, glow: path.previousElementSibling as SVGRadialGradientElement, cycle: Number(path.dataset.cycle) * 1000, start: now + Number(path.dataset.delay) * 1000, len: 0,
+  }));
+  function restart() {
+    for (const r of runs) if (r.path.closest('[data-route]')) r.start = performance.now();
+  }
+  const move = (t: number) => {
+    for (const r of runs) {
+      if (t < r.start || !r.path.getClientRects().length) continue; // not yet, or hidden: the other layout, another card's way
+      r.len ||= r.path.getTotalLength();
+      const head = r.len * Math.min(1, ((t - r.start) % r.cycle) / (r.cycle * 0.55));
+      const at = r.path.getPointAtLength(head);
+      r.glow.setAttribute('cx', String(at.x));
+      r.glow.setAttribute('cy', String(at.y));
+      const tail = head < r.len ? Math.min(TAIL, head) : 0;
+      r.path.style.strokeDasharray = `${tail} 9999`;
+      r.path.style.strokeDashoffset = String(tail - head);
+    }
+  };
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let frame = 0;
+    const tick = (t: number) => { move(t); frame = requestAnimationFrame(tick); };
+    new IntersectionObserver(([e]) => {
+      cancelAnimationFrame(frame);
+      if (e.isIntersecting) frame = requestAnimationFrame(tick);
+    }).observe(hero);
   }
 }
