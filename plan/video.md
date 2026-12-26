@@ -30,7 +30,7 @@ To feature a newer video later, change `VIDEO` only. No component may repeat the
 - No lede. The player follows the heading.
 - Player: a wrapper, `aspect-ratio: 16/9`, `width: 100%`, `max-width: 960px`, centred, 1px `var(--border)` border, no radius, background `var(--ink-bg)`. The space is reserved, so there is no layout shift.
 - Iframe: `title={VIDEO.title}`, `allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"`, `allowfullscreen`, `referrerpolicy="strict-origin-when-cross-origin"`, no `autoplay` anywhere. URL: `https://www.youtube-nocookie.com/embed/<id>?rel=0&enablejsapi=1&playsinline=1`, plus `origin=<location.origin>` added by the script.
-- Under the player, centred: `More videos on the channel ↗` (`YOUTUBE`). No "Watch on YouTube" link: the player has its own. Use the quiet `.lnk` look from `.acts .lnk`. `rel="noopener"`, never `noreferrer`.
+- Nothing under the player: it has its own "Watch on YouTube" button, and the channel link is in the footer.
 - No JavaScript: a `<noscript>` iframe with the same URL and `loading="lazy"`.
 - The wrapper may use `.rv`, but only opacity and transform, and the iframe must be fully visible once revealed.
 
