@@ -18,7 +18,9 @@ Written 2026-12-19. The user wants to know whether people watch the scroll story
 | `story_chapter` | the first time each chapter is reached in this page load (animated mode only) | `chapter` (C1…C12), `index` (1…12), `name` (the rail label: Structure, Focus, Show Calls, Open, Docs, Tours, Structure, Terminal, Search, Back), `seconds_in_story` so far |
 | `story_complete` | C12 reached at t ≥ 0.9, once | `seconds_in_story` |
 | `story_engagement` | once, on `pagehide`, or the first `visibilitychange` to hidden after the story was viewed (`transport: 'sendBeacon'`) | `seconds_in_story`: time the story stage was ≥ 30% in view **and** the tab visible, rounded to 1s. `max_chapter_index`, `max_chapter_name`, `completed` (bool), `mode` |
-| `cta_click` | any click on an outbound or install link (delegated listener on `document`) | `target`: `marketplace`, `open_vsx`, `install_page`, `github`, `docs`, `releases`, `discord` or `other` (inferred from href). `place`: from the closest `[data-place]` ancestor (`nav`, `hero`, `install_section`, `final`, `footer`, `install_page`, `404`). `label` (the link text, trimmed). `href` |
+| `cta_click` | any click on an outbound or install link (delegated listener on `document`) | `target`: `marketplace`, `open_vsx`, `install_page`, `github`, `docs`, `releases`, `discord`, `youtube` or `other` (inferred from href). `place`: from the closest `[data-place]` ancestor (`nav`, `hero`, `video`, `install_section`, `final`, `footer`, `install_page`, `404`). `label` (the link text, trimmed). `href` |
+| `video_play` | the first time the YouTube player on `/` reports "playing", once per page load (read from the player's `postMessage`; plan/video.md) | `video` (the YouTube id), `place`: `video` |
+| `video_complete` | the player reports "ended", once per page load | `video`, `place`: `video` |
 | `install_command_copied` | the copy button on a `.term` block | `place` |
 | `accent_changed` | the switcher changes the accent | `accent`, `via`: `key`, `click` or `url` |
 

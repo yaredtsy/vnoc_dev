@@ -7,6 +7,8 @@ export const DISCORD = 'https://discord.gg/J5nfPHqyBr';
 export const INSTALL_SCRIPT =
   'curl -fsSL https://github.com/yaredtsy/vnoc/releases/latest/download/install.sh | sh';
 export const SITE = 'https://www.vnoc.dev';
+export const YOUTUBE = 'https://www.youtube.com/@talesbyAlgorithm';
+export const VIDEO = { id: 'mfzPQroiAvY', title: 'V-NOC (Virtual Node Code) – A Graph-Based Coding Environment', length: '53s' };
 
 // The README's "What's coming" table.
 export const RELEASES: { v: string; what: string; planned?: boolean }[] = [

@@ -1,6 +1,6 @@
 // Named PostHog events (plan/analytics.md). PostHog itself is started by components/PostHog.astro, and only on the real site. Every call here is a
 // no-op when it is not there (localhost, an ad blocker), and nothing here throws. No personal data, no identify.
-import { GITHUB, MARKETPLACE, OPEN_VSX, DISCORD } from '../site';
+import { GITHUB, MARKETPLACE, OPEN_VSX, DISCORD, VIDEO } from '../site';
 
 type Props = Record<string, string | number | boolean>;
 type Ph = { capture?: (name: string, props?: Props, opts?: { transport: string }) => void };
@@ -19,6 +19,7 @@ export function ctaTarget(href: string): string {
   if (href.startsWith(MARKETPLACE)) return 'marketplace';
   if (href.startsWith(OPEN_VSX)) return 'open_vsx';
   if (href.startsWith(DISCORD)) return 'discord';
+  try { const h = new URL(href).hostname; if (h === 'youtu.be' || h === 'youtube.com' || h.endsWith('.youtube.com')) return 'youtube'; } catch {}
   if (href.startsWith(`${GITHUB}/releases`)) return 'releases';
   if (href.includes('#readme')) return 'docs';
   if (href.startsWith(GITHUB)) return 'github';
@@ -108,6 +109,31 @@ if (story) {
 }
 
 document.addEventListener('click', (e) => { try { onClick(e); } catch {} });
+
+// ---- the video ----
+// The player runs on youtube-nocookie.com. With enablejsapi=1 it answers postMessage, so we listen without loading YouTube's API script.
+// Real view and retention numbers are in YouTube Studio; these two events only show what happened on this page.
+try {
+  const frame = document.querySelector<HTMLIFrameElement>('#video iframe');
+  if (frame) {
+    let played = false, ended = false;
+    const state = (s: unknown) => {
+      if (s === 1 && !played) { played = true; track('video_play', { video: VIDEO.id, place: 'video' }); }
+      else if (s === 0 && !ended) { ended = true; track('video_complete', { video: VIDEO.id, place: 'video' }); }
+    };
+    frame.addEventListener('load', () => {
+      try { frame.contentWindow?.postMessage(JSON.stringify({ event: 'listening', id: 'vnoc', channel: 'widget' }), 'https://www.youtube-nocookie.com'); } catch {}
+    });
+    addEventListener('message', (e) => {
+      try {
+        if (e.source !== frame.contentWindow || e.origin !== 'https://www.youtube-nocookie.com') return;
+        const d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data;
+        if (d?.event === 'onStateChange') state(d.info);
+        else if (d?.event === 'infoDelivery' && d.info && typeof d.info === 'object') state(d.info.playerState);
+      } catch {}
+    });
+  }
+} catch {}
 
 // ?accent=… in the URL (applied before first paint by layouts/Base.astro)
 try {

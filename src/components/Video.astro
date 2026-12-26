@@ -1,0 +1,59 @@
+---
+import { hl } from '../hl';
+import { VIDEO, YOUTUBE } from '../site';
+
+const embed = `https://www.youtube-nocookie.com/embed/${VIDEO.id}?rel=0&enablejsapi=1&playsinline=1`;
+const allow = 'accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen';
+---
+<section class="box" id="video" data-place="video">
+  <div class="in sec">
+    <div class="head">
+      <span class="eyebrow rv">Video · {VIDEO.length}</span>
+      <h2 class="hd rv" set:html={hl([['Read your code'], ['the way it runs.', true]])} />
+    </div>
+    <div class="player rv">
+      <iframe
+        title={VIDEO.title}
+        data-src={embed}
+        allow={allow}
+        allowfullscreen
+        referrerpolicy="strict-origin-when-cross-origin"
+      ></iframe>
+      <noscript>
+        <iframe title={VIDEO.title} src={embed} allow={allow} allowfullscreen referrerpolicy="strict-origin-when-cross-origin" loading="lazy"></iframe>
+      </noscript>
+    </div>
+    <p class="vlinks">
+      <a class="lnk" href={YOUTUBE} rel="noopener">More videos on the channel ↗</a>
+    </p>
+  </div>
+</section>
+<style>
+  .player { width: 100%; max-width: 960px; margin-inline: auto; aspect-ratio: 16 / 9; border: 1px solid var(--border); background: var(--ink-bg); }
+  .player iframe { display: block; width: 100%; height: 100%; border: 0; }
+  :global(html:not(.js)) .player > iframe { display: none; } /* no JS: only the noscript player */
+  .vlinks { margin-top: 16px; display: flex; justify-content: center; }
+  .vlinks .lnk { font: 500 13px/1 var(--mono); color: var(--muted-foreground); text-decoration: underline; text-decoration-color: var(--hairline); text-underline-offset: 4px; padding: 12px 4px; }
+  .vlinks .lnk:hover { color: var(--foreground); text-decoration-color: currentColor; }
+</style>
+<script>
+  // Give the iframe its src only when the section is near the viewport. No autoplay.
+  const frame = document.querySelector<HTMLIFrameElement>('#video .player > iframe');
+  const src = frame?.dataset.src;
+  if (frame && src) {
+    const load = () => {
+      if (frame.getAttribute('src')) return;
+      try {
+        const u = new URL(src);
+        u.searchParams.set('origin', location.origin);
+        frame.src = u.href;
+      } catch { frame.src = src; }
+    };
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((es) => {
+        if (es.some((e) => e.isIntersecting)) { load(); io.disconnect(); }
+      }, { rootMargin: '200px 0px' });
+      io.observe(frame);
+    } else load();
+  }
+</script>

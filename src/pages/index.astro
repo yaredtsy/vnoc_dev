@@ -2,10 +2,11 @@
 import '../styles/home.css';
 import Base from '../layouts/Base.astro';
 import { hl } from '../hl';
+import Video from '../components/Video.astro';
 import Circle from '../components/circle-x/Circle.astro';
 import StoryGate from '../components/circle-x/StoryGate.astro';
 import { PI } from '../demo/pi';
-import { VERSION, GITHUB, MARKETPLACE, OPEN_VSX, INSTALL_SCRIPT, RELEASES } from '../site';
+import { VERSION, GITHUB, MARKETPLACE, OPEN_VSX, INSTALL_SCRIPT, RELEASES, VIDEO } from '../site';
 
 const languages = [
   { name: 'Python', ok: true },
@@ -79,6 +80,7 @@ const jsonLd = {
       <div class="acts">
         <a class="btn pri" href={MARKETPLACE} rel="noopener">Install for VS Code</a>
         <a class="btn" href={OPEN_VSX} rel="noopener">Cursor · Windsurf · Open VSX</a>
+        <a class="lnk" href="#video">Watch the video ({VIDEO.length})</a>
         <a class="lnk" href="#story">See it work ↓</a>
       </div>
       <div class="stats hero-box">
@@ -86,6 +88,9 @@ const jsonLd = {
       </div>
     </div>
   </section>
+
+  <div class="hatch" aria-hidden="true"></div>
+  <Video />
 
   <div class="hatch" aria-hidden="true"></div>
   <section class="box" id="story">
